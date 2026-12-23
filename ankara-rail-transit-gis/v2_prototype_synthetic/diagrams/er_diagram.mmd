@@ -1,0 +1,82 @@
+erDiagram
+    DISTRICT ||--o{ RAIL_STATION : "contains (ST_Intersects)"
+    DISTRICT ||--o{ BUS_STOP : "contains (ST_Intersects)"
+    RAIL_LINE ||--|{ RAIL_STATION : serves
+    RAIL_STATION |o--o{ BUS_STOP : "is nearest hub for"
+    RAIL_STATION ||--o{ RIDERSHIP_RECORD : "records demand"
+    RAIL_STATION ||--o{ SERVICE_ALERT : experiences
+    RAIL_STATION ||--o{ CAPACITY_PRIORITY : "is ranked by"
+
+    DISTRICT {
+        int district_id PK
+        bigint osm_id UK
+        varchar name UK
+        int population
+        geometry geom "MultiPolygon, EPSG 32636"
+    }
+    RAIL_LINE {
+        int line_id PK
+        varchar line_code UK "M1 | M2 | M3 | M4 | A1"
+        varchar line_name
+        varchar mode "metro | light_rail"
+        numeric length_km
+        int train_capacity
+        numeric peak_headway_min
+    }
+    RAIL_STATION {
+        int station_id PK
+        bigint osm_id UK
+        varchar name
+        int line_id FK
+        int district_id FK "auto by trigger"
+        boolean is_transfer_hub
+        boolean has_elevator
+        boolean has_tactile_paving
+        int platform_capacity
+        numeric latitude
+        numeric longitude
+        geometry geom "Point, EPSG 32636"
+    }
+    BUS_STOP {
+        int stop_id PK
+        bigint osm_id UK
+        varchar name
+        varchar stop_ref
+        boolean has_shelter
+        int district_id FK "auto by trigger"
+        int nearest_station_id FK "auto via KNN"
+        numeric dist_to_station_m "auto ST_Distance"
+        geometry geom "Point, EPSG 32636"
+    }
+    RIDERSHIP_RECORD {
+        bigint record_id PK
+        int station_id FK
+        date obs_month
+        varchar time_band "AM_PEAK | PM_PEAK | OFF_PEAK"
+        int boardings
+        int alightings
+        int train_trips
+        numeric load_factor "generated column"
+    }
+    SERVICE_ALERT {
+        bigint alert_id PK
+        int station_id FK
+        varchar alert_type "OVERCROWDING | ELEVATOR_OUTAGE | HEADWAY_DELAY | FEEDER_GAP"
+        smallint severity "1 - 5"
+        varchar status "detected | validated | scheduled | in_action | resolved | closed"
+        timestamptz reported_at
+        timestamptz resolved_at
+        text action_note
+    }
+    CAPACITY_PRIORITY {
+        bigint priority_id PK
+        int station_id FK
+        varchar eval_quarter "e.g. 2026-Q4"
+        int avg_daily_pax
+        numeric peak_load_factor
+        int bus_stops_500m
+        int open_alerts
+        numeric priority_score
+        varchar priority_tier "CRITICAL | HIGH | MEDIUM | LOW"
+        timestamptz computed_at
+    }

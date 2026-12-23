@@ -1,0 +1,115 @@
+erDiagram
+    DISTRICT ||--o{ RAIL_STATION : "contains (ST_Intersects)"
+    DISTRICT ||--o{ BUS_STOP : "contains (ST_Intersects)"
+    RAIL_LINE ||--|{ RAIL_STATION : serves
+    RAIL_STATION |o--o{ BUS_STOP : "is nearest hub for (KNN)"
+    RAIL_STATION ||--o{ RIDERSHIP_RECORD : "records EGO demand"
+    RAIL_STATION ||--o{ SERVICE_ALERT : experiences
+    RAIL_STATION ||--o{ CAPACITY_PRIORITY : "is ranked by"
+    BUS_STOP }o..o{ TRANSIT_SCHEDULE : "matches route_code (v_bus_stop_route_freq)"
+    MONTHLY_MODE_RIDERSHIP ||..o{ RIDERSHIP_RECORD : "provides seasonality index"
+
+    DISTRICT {
+        int district_id PK
+        bigint osm_id UK
+        varchar name UK
+        int population
+        geometry geom "MultiPolygon, EPSG 32636"
+    }
+    RAIL_LINE {
+        int line_id PK
+        varchar line_code UK "M1 | M2 | M3 | M4 | A1"
+        varchar line_name
+        varchar mode "metro | light_rail"
+        numeric length_km
+        int train_capacity
+        numeric peak_headway_min
+        numeric osm_length_km "from OSM geometry"
+        geometry geom "MultiLineString, EPSG 32636"
+    }
+    RAIL_STATION {
+        int station_id PK
+        bigint osm_id
+        varchar name
+        int line_id FK
+        int district_id FK "auto by trigger"
+        text ego_address "official EGO Excel"
+        varchar ego_district "official EGO Excel"
+        boolean is_transfer_hub
+        boolean has_elevator
+        boolean has_tactile_paving
+        varchar osm_wheelchair "yes | limited | no | unknown"
+        int platform_capacity
+        numeric latitude
+        numeric longitude
+        geometry geom "Point, EPSG 32636"
+    }
+    BUS_STOP {
+        int stop_id PK
+        varchar stop_code UK "EGO adi"
+        text location_text "UTF-8 cleaned yeri"
+        text bus_lines "EGO hatlar CSV"
+        smallint route_count
+        numeric elevation_m "EGO yukseklik"
+        int district_id FK "auto by trigger"
+        int nearest_station_id FK "auto KNN"
+        numeric dist_to_station_m "auto ST_Distance"
+        geometry geom "Point, EPSG 32636"
+    }
+    TRANSIT_SCHEDULE {
+        varchar route_code PK "e.g. A1-D, 101, 598-1"
+        varchar route_name
+        varchar service_mode "BUS | METRO | ANKARAY"
+        text origin
+        text destination
+        smallint duration_min
+        smallint stop_count
+        smallint weekday_trips
+        smallint sat_trips
+        smallint sun_trips
+        numeric avg_daily_trips "weighted (5*wk+sat+sun)/7"
+        text source_url
+    }
+    MONTHLY_MODE_RIDERSHIP {
+        int record_id PK
+        date obs_month
+        varchar transport_mode "raw EGO label"
+        varchar mode_group "harmonised mode"
+        bigint total_monthly_pax
+        varchar data_source "EGO_OFFICIAL"
+        varchar source_file
+    }
+    RIDERSHIP_RECORD {
+        bigint record_id PK
+        int station_id FK
+        date obs_month
+        numeric avg_daily_pax "official EGO or scaled"
+        numeric avg_daily_trips "official or A1 proxy"
+        numeric pax_per_trip "generated column"
+        numeric seasonal_index "vs baseline month"
+        varchar data_source "EGO_OFFICIAL | EGO_SCALED_SEASONAL"
+        varchar trips_source "EGO_OFFICIAL | EGO_TIMETABLE_PROXY"
+    }
+    SERVICE_ALERT {
+        bigint alert_id PK
+        int station_id FK
+        varchar alert_type "OVERCROWDING | ELEVATOR_OUTAGE | HEADWAY_DELAY | FEEDER_GAP"
+        smallint severity "1 - 5"
+        varchar status "detected | validated | scheduled | in_action | resolved | closed"
+        timestamptz reported_at
+        timestamptz resolved_at
+        text action_note
+    }
+    CAPACITY_PRIORITY {
+        bigint priority_id PK
+        int station_id FK
+        varchar eval_period "2024-BASE-V3 | 2024-BASE | 2024-Q1..Q4"
+        int avg_daily_pax
+        numeric pax_per_trip
+        int bus_stops_500m
+        int bus_routes_500m
+        int open_alerts
+        numeric priority_score
+        varchar priority_tier "CRITICAL | HIGH | MEDIUM | LOW"
+        timestamptz computed_at
+    }

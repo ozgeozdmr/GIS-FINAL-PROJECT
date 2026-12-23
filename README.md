@@ -5,7 +5,7 @@ Spatial database, GIS analysis, population-based UN SDG Indicator 11.2.1 coverag
 
 - **Course:** Hacettepe University · GMT 352 – Geographical Information Systems, Final Project
 - **Active version:** [`v5_population/`](v5_population/) (DB: `ankara_rail_v5`) — see [`v5_population/README_RUN.md`](v5_population/README_RUN.md)
-- **Web summary page:** [`web/index.html`](web/index.html) (auto-redirected from root [`index.html`](index.html))
+- **Web summary page:** [- **Live Web Summary Page (GitHub Pages):** [Ankara Rail Transit GIS Web](https://ozgeozdmr.github.io/GIS-FINAL-PROJECT/ankara-rail-transit-gis/web/)`](web/index.html) (auto-redirected from root [`index.html`](index.html))
 - **Stack:** PostgreSQL 15 + PostGIS 3.5 (`EPSG:32636`) · QGIS 3.x GeoPackage · Python (`geopandas`, `rasterio`, `psycopg2`, `scikit-learn`, `matplotlib`)
 - **Reference Paper:** Brussel, M., Zuidgeest, M., Pfeffer, K., & van Maarseveen, M. (2019). *Access or Accessibility? A Critique of the Urban Transport SDG Indicator.* **ISPRS International Journal of Geo-Information**, 8(2), 67. https://doi.org/10.3390/ijgi8020067
 

@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor G as GIS Analyst
+    participant ETL as Python ETL (02_load_and_generate_v5.py)
+    participant DB as PostgreSQL / PostGIS (ankara_rail_v5)
+    participant ML as K-Means Add-on (04)
+    actor P as Transit Planner
+
+    G->>ETL: Run 02_load_and_generate_v5.py
+    ETL->>DB: Load 25 districts, 5 rail lines, 54 stations, 6,957 bus stops
+    DB->>DB: Triggers assign district_id & KNN dist_to_station_m
+    ETL->>DB: Load 164,727 WorldPop 2020 100m cells (CC BY 4.0)
+    ETL->>DB: Load 665 EGO timetables, normalize bus_route (520) & stop_route (31,062)
+    ETL->>DB: Load 11/12 monthly files, flag Apr & May 2024 is_anomaly=TRUE
+    ETL->>ETL: Compute A1 trips proxy (A1-D + A1-G = 366.9/day) & seasonality (excl. Apr/May)
+    ETL->>DB: Insert ridership_record (529 clean rows) with Python-filled A1 proxy
+    ETL->>DB: Insert service_alert (260 synthetic rows, shifted 2026->2024, is_synthetic=TRUE)
+    P->>DB: compute_capacity_priorities() (BASE, NO-PPT, ALERTS, V3, Q1..Q4, Q2=Jun only)
+    DB-->>P: SDG 11.2.1 pop coverage (Q1) & rankings w/ and w/o pax/trip (Q4)
+    ML->>DB: Fetch 6 standardized features per station
+    ML-->>G: Export station_clusters.csv (minor add-on, sil.=0.302) & ankara_rail_v5.gpkg

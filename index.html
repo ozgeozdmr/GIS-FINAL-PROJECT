@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ankara Rail Transit GIS — Final Release (v1.0-final)</title>
+  <style>
+    :root {
+      --bg: #f8f5f7;
+      --card: #ffffff;
+      --text: #2b1826;
+      --muted: #6b4d62;
+      --accent: #a61e61;
+      --accent-soft: #f6e4ee;
+      --border: #e7d4df;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      letter-spacing: 0.03em;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+      margin: 0.75rem 0 0.5rem;
+      line-height: 1.2;
+    }
+    .lead {
+      color: var(--muted);
+      max-width: 68ch;
+      margin: 0 0 2rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 2rem 0 0.9rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 20px -14px rgba(43, 24, 38, 0.25);
+    }
+    .card .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.05rem;
+    }
+    .card p {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .card a.btn {
+      display: inline-block;
+      align-self: flex-start;
+      text-decoration: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+    }
+    .card a.btn.secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .links-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.92rem;
+    }
+    .links-list a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .links-list a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="badge">v1.0-final · Feature Freeze · GMT 352</span>
+    <h1>Ankara Rail Transit GIS</h1>
+    <p class="lead">
+      Spatial Decision Support System (SDSS) &amp; open-source analysis pipeline evaluating UN SDG Indicator 11.2.1
+      public-transport accessibility (<strong>v5_population</strong>) and peak-hour ring/feeder bus corridor optimization
+      (<strong>v6_ring_analysis</strong>) across Ankara's M1–M4 Metro and A1 Ankaray network.
+    </p>
+
+    <h2>Primary Final Outputs</h2>
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="tag">v5_population · Interactive Presentation</div>
+          <h3>SDG 11.2.1 Web Summary</h3>
+          <p>WorldPop 2020 population coverage (85.32% province-wide), Mamak revision, 2024 clean seasonality, sensitivity charts, 300-DPI figures, and UML SVGs.</p>
+        </div>
+        <a class="btn" href="web/index.html">Open web/index.html →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">v6_ring_analysis · Folium Map</div>
+          <h3>Ring Candidate Analysis Map</h3>
+          <p>Interactive map of 9,325 merged EGO + OSM Overpass bus stops, 54 rail stations, and the Top 20 prioritized peak-hour ring corridors.</p>
+        </div>
+        <a class="btn" href="v6_ring_analysis/ring_analysis_map_v6_osm.html">Open v6 OSM Map →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">v6_ring_analysis · Simulation App</div>
+          <h3>Transfer &amp; Ring Simulator</h3>
+          <p>Standalone client-side app combining 665 real EGO timetables, 9,325 stops, and Top 15 ring proposals with zero server setup.</p>
+        </div>
+        <a class="btn" href="v6_ring_analysis/app/index.html">Open Transfer App →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">Deliverable · Consolidated Report</div>
+          <h3>Final Report (v2 → v6)</h3>
+          <p>Executive summary, methodology and data evolution, accessibility &amp; ring findings, and full product usage guide.</p>
+        </div>
+        <a class="btn secondary" href="report/FINAL_REPORT.md">Read report/FINAL_REPORT.md</a>
+      </article>
+    </section>
+
+    <h2>Project Directories &amp; Data Packages</h2>
+    <ul class="links-list">
+      <li><a href="v5_population/">v5_population/</a> — PostGIS 3NF schema (12 tables, 3 views), SQL queries &amp; outputs, <code>ankara_rail_v5.gpkg</code>, WorldPop TIF, diagrams &amp; figures (<a href="v5_population/README_RUN.md">README_RUN.md</a>)</li>
+      <li><a href="v6_ring_analysis/">v6_ring_analysis/</a> — Ring/feeder optimization scripts, <code>merged_bus_stops_v6.gpkg</code>, <code>ego_peak_headways.csv</code> &amp; <a href="v6_ring_analysis/ring_candidates_top20_v6_osm.csv">ring_candidates_top20_v6_osm.csv</a></li>
+      <li><a href="README.md">README.md</a> — Release overview, v2→v6 evolution table &amp; data licences</li>
+    </ul>
+
+    <footer>
+      Hacettepe University · Department of Geomatics Engineering · GMT 352 Geographical Information Systems · Final Release <code>v1.0-final</code>
+    </footer>
+  </main>
+</body>
+</html>

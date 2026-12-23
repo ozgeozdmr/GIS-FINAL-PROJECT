@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local logs / scratch
+*.log
+*.tmp
+CHAT_HISTORY.md
+
+# Large external source repos (not uploaded to GitHub)
+transit-tr-main/

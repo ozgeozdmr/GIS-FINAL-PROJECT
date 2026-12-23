@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> detected : EGO threshold or report (is_synthetic=TRUE in v5)
+    detected --> validated : officer confirms
+    detected --> closed : false alarm / dismissed
+    validated --> scheduled : action plan assigned
+    scheduled --> in_action : crew or extra train dispatched
+    in_action --> resolved : normalized / repaired
+    in_action --> scheduled : escalation / re-schedule
+    resolved --> closed : post-incident QA passed
+    closed --> [*]
+    note right of detected
+        Enforced by PostgreSQL trigger
+        trg_alert_status_guard()
+        Invalid transitions raise EXCEPTION
+    end note

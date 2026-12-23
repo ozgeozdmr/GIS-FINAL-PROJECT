@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankara Raylı Sistemler GIS — Cozy Proje Özeti</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #fbf6ee;
+      --bg-soft: #f4ece0;
+      --surface: #fffdf9;
+      --surface-muted: #efe5d6;
+      --border: #e2d4bf;
+      --text: #2c241e;
+      --text-muted: #6c5d50;
+      --accent: #b86b43;
+      --accent-soft: #f2dfd2;
+      --sage: #5a7860;
+      --sage-soft: #dfe9e0;
+      --amber: #c48f3a;
+      --amber-soft: #f6ead2;
+      --shadow: 0 12px 32px -12px rgba(74, 52, 34, 0.14);
+      --glow-a: rgba(214, 152, 102, 0.18);
+      --glow-b: rgba(114, 148, 118, 0.14);
+    }
+
+    body.lamp-mode {
+      --bg: #1e1915;
+      --bg-soft: #26201b;
+      --surface: #2d251f;
+      --surface-muted: #382e26;
+      --border: #4a3d33;
+      --text: #f3e9dc;
+      --text-muted: #c2b2a1;
+      --accent: #d98c60;
+      --accent-soft: #432e22;
+      --sage: #86b08c;
+      --sage-soft: #28382a;
+      --amber: #e2b15d;
+      --amber-soft: #3d311d;
+      --shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.45);
+      --glow-a: rgba(217, 140, 96, 0.14);
+      --glow-b: rgba(134, 176, 140, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.35s ease, color 0.35s ease;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-cozy {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      animation: floatSlow 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 420px; height: 420px;
+      top: -120px; right: -80px;
+      background: var(--glow-a);
+    }
+    .orb-2 {
+      width: 380px; height: 380px;
+      bottom: -110px; left: -90px;
+      background: var(--glow-b);
+      animation-delay: -6s;
+    }
+    @keyframes floatSlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-24px, 28px) scale(1.06); }
+    }
+
+    .cozy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 1.5rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.35s ease, border-color 0.35s ease;
+    }
+    .cozy-card-hover:hover {
+      transform: translateY(-2px);
+    }
+    .cozy-soft {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+    }
+    .muted { color: var(--text-muted); }
+
+    .nav-bar {
+      background: rgba(251, 246, 238, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.lamp-mode .nav-bar {
+      background: rgba(30, 25, 21, 0.84);
+    }
+
+    .tab-btn {
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-muted); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fffdf9;
+      box-shadow: 0 6px 16px -6px rgba(184, 107, 67, 0.55);
+    }
+
+    .stage-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .stage-pill.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fffdf9;
+    }
+
+    .tab-panel { display: none; animation: fadeUp 0.35s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 24px -8px rgba(0,0,0,0.35);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .table-wrap { overflow-x: auto; }
+    table th { color: var(--text-muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    table td, table th { border-bottom: 1px solid var(--border); padding: 0.7rem 0.85rem; text-align: left; }
+    table tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <header class="nav-bar sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);">
+          <i data-lucide="train-front" class="w-5 h-5"></i>
+        </span>
+        <div class="min-w-0">
+          <div class="font-serif-cozy font-bold text-sm sm:text-base leading-tight truncate">Ankara Raylı Sistemler GIS</div>
+          <div class="text-[11px] muted truncate hidden sm:block">GMT 352 · Hacettepe Geomatik</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1" id="mainNav" aria-label="Ana sekmeler">
+        <button class="tab-btn active px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium" data-tab="overview">Genel Bakış</button>
+        <button class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium" data-tab="data">Bulgular</button>
+        <button class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium" data-tab="calc">Öncelik Hesaplayıcı</button>
+        <button class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium" data-tab="roadmap">Yol Haritası</button>
+      </nav>
+
+      <button id="lampToggle" class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center border transition-colors" style="border-color: var(--border); background: var(--surface); color: var(--amber);" title="Gece lambası modunu aç/kapat" aria-label="Gece lambası modunu aç/kapat">
+        <i data-lucide="lamp" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-8">
+    <!-- TAB 1: GENEL BAKIŞ -->
+    <section id="tab-overview" class="tab-panel active space-y-7">
+      <div class="cozy-card p-6 sm:p-9 relative overflow-hidden">
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium" style="background: var(--sage-soft); color: var(--sage);">
+            <i data-lucide="coffee" class="w-3.5 h-3.5"></i>
+            <span>BM SKA 11.2.1 · Sürdürülebilir Kent İçi Ulaşım</span>
+          </div>
+          <h1 class="font-serif-cozy text-2xl sm:text-4xl font-bold leading-tight tracking-tight">
+            Ankara Metro &amp; Ankaray Erişilebilirlik Yolculuğu
+          </h1>
+          <p class="text-sm sm:text-base muted leading-relaxed">
+            Yapay ön çalışmadan (<strong>v2</strong>) resmi EGO verilerine (<strong>v3</strong>), oradan da sefer sıklığı,
+            2024 aylık çok modlu mevsimsellik ve OSM hat geometrileriyle güçlendirilmiş <strong>v4</strong> yapısına uzanan
+            tüm kararların ve doğrulanmış bulguların sıcak bir özet panosu.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <span class="px-3 py-1.5 rounded-full font-medium" style="background: var(--accent-soft); color: var(--accent);">Son Teslim: 27 Aralık 2026, 23:59</span>
+            <span class="px-3 py-1.5 rounded-full font-medium" style="background: var(--amber-soft); color: var(--amber);">Final Rapor: Maks. 10 Sayfa (hadi)</span>
+            <span class="px-3 py-1.5 rounded-full font-medium" style="background: var(--surface-muted); color: var(--text);">PostGIS · EPSG:32636</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI GRID -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="cozy-card cozy-card-hover p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium muted">Raylı İstasyon</span>
+            <i data-lucide="map-pin" class="w-4 h-4" style="color: var(--accent);"></i>
+          </div>
+          <div class="font-serif-cozy text-2xl sm:text-3xl font-bold">54</div>
+          <div class="text-xs muted mt-1">43 Metro · 11 Ankaray</div>
+        </div>
+
+        <div class="cozy-card cozy-card-hover p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium muted">Gerçek EGO Durak</span>
+            <i data-lucide="bus" class="w-4 h-4" style="color: var(--sage);"></i>
+          </div>
+          <div class="font-serif-cozy text-2xl sm:text-3xl font-bold">6.957</div>
+          <div class="text-xs muted mt-1">%100 kot dolu (787–1.420 m)</div>
+        </div>
+
+        <div class="cozy-card cozy-card-hover p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium muted">Günlük Yolcu (EGO)</span>
+            <i data-lucide="users" class="w-4 h-4" style="color: var(--amber);"></i>
+          </div>
+          <div class="font-serif-cozy text-2xl sm:text-3xl font-bold">511.751</div>
+          <div class="text-xs muted mt-1">Eyl / Eki 2024 resmi veri</div>
+        </div>
+
+        <div class="cozy-card cozy-card-hover p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium muted">OSM Hat / Nokta</span>
+            <i data-lucide="route" class="w-4 h-4" style="color: var(--accent);"></i>
+          </div>
+          <div class="font-serif-cozy text-2xl sm:text-3xl font-bold">713</div>
+          <div class="text-xs muted mt-1">545 çizgi · 168 düğüm</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE v2 -> v3 -> v4 TIMELINE -->
+      <div class="cozy-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-cozy text-xl font-bold">Projenin Üç Aşamalı Evrimi</h2>
+            <p class="text-xs sm:text-sm muted mt-0.5">Bir aşamaya dokunarak o sürümde neler eklendiğini incele.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap" id="stageSelector">
+            <button class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-semibold" data-stage="v2">v2 Prototip</button>
+            <button class="stage-pill px-3.5 py-1.5 rounded-full text-xs font-semibold" data-stage="v3">v3 Resmi EGO</button>
+            <button class="stage-pill active px-3.5 py-1.5 rounded-full text-xs font-semibold" data-stage="v4">v4 Tamamlandı</button>
+          </div>
+        </div>
+        <div id="stageDetail" class="cozy-soft p-5 sm:p-6"></div>
+      </div>
+
+      <!-- COMPARISON TABLE + CONTEXT CARDS -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="cozy-card p-6 lg:col-span-2">
+          <h2 class="font-serif-cozy text-lg font-bold mb-4">v2 → v3 → v4 Özet Karşılaştırma</h2>
+          <div class="table-wrap">
+            <table class="w-full text-sm">
+              <thead>
+                <tr>
+                  <th>Özellik</th>
+                  <th>v2 (Sentetik)</th>
+                  <th>v3 (Resmi EGO)</th>
+                  <th>v4 (Tamamlandı)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-medium">Otobüs durağı</td>
+                  <td class="muted">651</td>
+                  <td>6.957 (gerçek)</td>
+                  <td>6.957 + 10.866 katalog</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">Yolculuk kaydı</td>
+                  <td class="muted">1.944 (sentetik)</td>
+                  <td>702 (54 resmi)</td>
+                  <td>Resmi baz + 2024 mevsimsellik</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">A1 Ankaray seferi</td>
+                  <td class="muted">Sentetik</td>
+                  <td style="color: var(--accent);">NULL (eksik)</td>
+                  <td style="color: var(--sage); font-weight: 600;">197+197 hafta içi (çizelge)</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">Mamak &gt;1 km boşluk</td>
+                  <td class="muted">%66,7 (1.129 m)</td>
+                  <td class="font-semibold">%98,4 (6.600 m)</td>
+                  <td>%98,4 (1.000 m buffer taşması notlu)</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">Hat geometrileri</td>
+                  <td class="muted">Sadece nokta</td>
+                  <td class="muted">Sadece nokta</td>
+                  <td style="color: var(--sage); font-weight: 600;">545 OSM çizgi (`export.geojson`)</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">Kot / Erişilebilirlik</td>
+                  <td class="muted">5378 s. kanun (sentetik)</td>
+                  <td>EGO `yukseklik` rölyef</td>
+                  <td>Rölyef + gerçek OSM `wheelchair`</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cozy-card p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold" style="color: var(--accent);">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              <span>Akademik &amp; Yasal Zemin</span>
+            </div>
+            <h3 class="font-serif-cozy text-base font-bold">Brussel et al. (2019) · Scopus Q1</h3>
+            <p class="text-xs sm:text-sm muted leading-relaxed">
+              <em>ISPRS IJGI</em>, 8(2), 67 makalesi SDG 11.2.1'in yalnızca mesafe (supply-only) ölçmesini eleştirir.
+              Proje bu eleştiriyi <strong>yolcu talebi</strong>, <strong>sefer başı yük</strong>, <strong>500 m besleme otobüs</strong>,
+              <strong>kot farkı</strong> ve v4'te <strong>gerçek sefer sıklığı</strong> ile karşılar.
+            </p>
+          </div>
+          <div class="cozy-soft p-3.5 text-xs space-y-1.5">
+            <div class="flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0" style="color: var(--sage);"></i><span><strong>KVKK 6698 &amp; GDPR:</strong> Kişisel kart ID yok</span></div>
+            <div class="flex items-center gap-2"><i data-lucide="accessibility" class="w-3.5 h-3.5 shrink-0" style="color: var(--sage);"></i><span><strong>5378 s. Kanun:</strong> OSM: 13 evet, 2 kısıtlı, 1 hayır</span></div>
+            <div class="flex items-center gap-2"><i data-lucide="globe" class="w-3.5 h-3.5 shrink-0" style="color: var(--sage);"></i><span><strong>ODbL 1.0:</strong> © OpenStreetMap contributors</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BULGULAR -->
+    <section id="tab-data" class="tab-panel space-y-6">
+      <div class="cozy-card p-6">
+        <h2 class="font-serif-cozy text-2xl font-bold">Doğrulanmış Bulgular &amp; Grafikler</h2>
+        <p class="text-sm muted mt-1">Tüm grafikler yüklediğin <code>ankara_rail_v3.gpkg</code>, <code>queries_output.txt</code> ve <code>2024 OCAK AYI...xlsx</code> dosyalarındaki gerçek sayılarla çizildi.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="cozy-card p-5 sm:p-6">
+          <div class="mb-3">
+            <h3 class="font-serif-cozy text-base font-bold">Q3 · Hat Bazlı Günlük Yolcu (EGO)</h3>
+            <p class="text-xs muted">Toplam 511.751 yolcu/gün · M1 tek başına %38,5 paya sahip.</p>
+          </div>
+          <div class="relative h-72"><canvas id="chartLinePax"></canvas></div>
+        </div>
+
+        <div class="cozy-card p-5 sm:p-6">
+          <div class="mb-3">
+            <h3 class="font-serif-cozy text-base font-bold">Q6 · İlçe Bazlı &gt;1.000 m Erişim Boşluğu (%)</h3>
+            <p class="text-xs muted">Mamak'ta 854 gerçek otobüs durağının 840'ı (%98,4) raylı sisteme 1 km'den uzak.</p>
+          </div>
+          <div class="relative h-72"><canvas id="chartGap"></canvas></div>
+        </div>
+
+        <div class="cozy-card p-5 sm:p-6">
+          <div class="mb-3">
+            <h3 class="font-serif-cozy text-base font-bold">Q5 · İstasyon Çevresi Kot Farkı (500 m, metre)</h3>
+            <p class="text-xs muted">Sürekli DEM eğimi değil, EGO noktasal <code>yukseklik</code> rölyefidir. Kuyubaşı'nda asansör yok.</p>
+          </div>
+          <div class="relative h-72"><canvas id="chartElev"></canvas></div>
+        </div>
+
+        <div class="cozy-card p-5 sm:p-6">
+          <div class="mb-3">
+            <h3 class="font-serif-cozy text-base font-bold">2024 Ocak · Mod Bazlı Toplu Taşıma (Milyon)</h3>
+            <p class="text-xs muted">İndirdiğin aylık EGO Excel'i istasyon değil, mod bazlı toplamları içeriyor.</p>
+          </div>
+          <div class="relative h-72"><canvas id="chartModes"></canvas></div>
+        </div>
+      </div>
+
+      <div class="cozy-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+        <span class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background: var(--amber-soft); color: var(--amber);">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </span>
+        <div class="text-xs sm:text-sm leading-relaxed">
+          <strong>Önemli Metodoloji Notu:</strong> <code>transit-tr-main</code> içindeki <code>ego-times</code> klasörü
+          <strong>665 tekil</strong> (iki kopyada toplam 1.330) EGO sefer çizelgesi barındırıyor.
+          Eksik <strong>A1 (Ankaray)</strong> sefer sayısı (<code>A1-D</code>: 197/164/137 · <code>A1-G</code>: 197/162/135) bu kaynaktan
+          <code>EGO_TIMETABLE_PROXY</code> etiketiyle tamamlanacak; canlı GPS trafik hızı verisi ise henüz toplanmamış durumda.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ÖNCELİK HESAPLAYICI -->
+    <section id="tab-calc" class="tab-panel space-y-6">
+      <div class="cozy-card p-6 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-serif-cozy text-2xl font-bold">Öncelik Puanı Simülatörü</h2>
+            <p class="text-sm muted mt-1">
+              <code>schema.sql</code> içindeki <code>compute_capacity_priorities</code> formülünü birebir dene;
+              <strong>A1 Ankaray</strong> sefer verisinin eksik (<code>NULL</code>) olmasının puanı nasıl düşürdüğünü gör.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="presetBtns"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+          <div class="lg:col-span-3 space-y-5">
+            <div class="cozy-soft p-4 space-y-2">
+              <div class="flex justify-between text-sm">
+                <label for="inpPax" class="font-medium">Günlük Ortalama Yolcu (0–45 puan)</label>
+                <span id="valPax" class="font-semibold tabular-nums">55.353</span>
+              </div>
+              <input id="inpPax" type="range" min="0" max="55353" step="100" value="55353" />
+              <div class="text-[11px] muted">Referans tavan: Kızılay M1 (55.353 yolcu/gün)</div>
+            </div>
+
+            <div class="cozy-soft p-4 space-y-2">
+              <div class="flex justify-between items-center gap-2 text-sm">
+                <label for="inpPpt" class="font-medium">Sefer Başı Yolcu (0–25 puan)</label>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer" style="color: var(--accent);">
+                    <input id="chkNullPpt" type="checkbox" class="accent-[#b86b43]" />
+                    <span>A1 NULL (v3)</span>
+                  </label>
+                  <span id="valPpt" class="font-semibold tabular-nums">150.42</span>
+                </div>
+              </div>
+              <input id="inpPpt" type="range" min="0" max="150.42" step="0.5" value="150.42" />
+              <div class="text-[11px] muted">Referans tavan: Kızılay M1 (150,42 yolcu/sefer). Kutucuğu işaretleyerek v3'teki eksik sefer etkisini test et.</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="cozy-soft p-4 space-y-2">
+                <div class="flex justify-between text-sm">
+                  <label for="inpBus" class="font-medium">500 m Otobüs Durağı</label>
+                  <span id="valBus" class="font-semibold tabular-nums">66</span>
+                </div>
+                <input id="inpBus" type="range" min="0" max="70" step="1" value="66" />
+                <div class="text-[11px] muted">&lt;5 durak: 15 · 5–11: 8 · 12+: 2 puan</div>
+              </div>
+
+              <div class="cozy-soft p-4 space-y-2">
+                <div class="flex justify-between text-sm">
+                  <label for="inpAlerts" class="font-medium">Açık Arıza / Uyarı</label>
+                  <span id="valAlerts" class="font-semibold tabular-nums">0</span>
+                </div>
+                <input id="inpAlerts" type="range" min="0" max="8" step="1" value="0" />
+                <div class="text-[11px] muted">Her uyarı +3 puan (maks. 15)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 cozy-soft p-6 text-center space-y-4">
+            <div class="text-xs uppercase tracking-wider font-semibold muted">Toplam Öncelik Puanı</div>
+            <div id="scoreTotal" class="font-serif-cozy text-5xl font-bold tabular-nums">72.00</div>
+            <div id="scoreTier" class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide">CRITICAL</div>
+            <div class="h-3 rounded-full overflow-hidden" style="background: var(--surface-muted);">
+              <div id="scoreBar" class="h-full rounded-full transition-all duration-300" style="width: 72%; background: var(--accent);"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-left text-xs pt-2">
+              <div class="p-2.5 rounded-xl" style="background: var(--surface);">
+                <div class="muted">Talep Payı</div>
+                <div id="brkDemand" class="font-bold text-sm mt-0.5 tabular-nums">45.00</div>
+              </div>
+              <div class="p-2.5 rounded-xl" style="background: var(--surface);">
+                <div class="muted">Yoğunluk Payı</div>
+                <div id="brkLoad" class="font-bold text-sm mt-0.5 tabular-nums">25.00</div>
+              </div>
+              <div class="p-2.5 rounded-xl" style="background: var(--surface);">
+                <div class="muted">Besleme Cezası</div>
+                <div id="brkFeeder" class="font-bold text-sm mt-0.5 tabular-nums">2.00</div>
+              </div>
+              <div class="p-2.5 rounded-xl" style="background: var(--surface);">
+                <div class="muted">Açık Uyarılar</div>
+                <div id="brkAlerts" class="font-bold text-sm mt-0.5 tabular-nums">0.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: YOL HARİTASI -->
+    <section id="tab-roadmap" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="cozy-card p-6 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif-cozy text-xl font-bold">GMT 352 Kontrol Listesi</h2>
+              <p class="text-xs muted mt-0.5">İlerleme durumunu tarayıcıda hatırlar.</p>
+            </div>
+            <div id="progressLabel" class="text-sm font-bold tabular-nums" style="color: var(--sage);">%0</div>
+          </div>
+          <div class="h-2.5 rounded-full overflow-hidden" style="background: var(--surface-muted);">
+            <div id="progressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--sage);"></div>
+          </div>
+          <div id="checklistItems" class="space-y-2.5 pt-1"></div>
+        </div>
+
+        <div class="space-y-5">
+          <div class="cozy-card p-6 space-y-3">
+            <h2 class="font-serif-cozy text-lg font-bold">GitHub Repo Ağacı</h2>
+            <pre class="cozy-soft p-4 text-xs sm:text-[13px] leading-relaxed overflow-x-auto font-mono">ankara-rail-transit-gis/
+├── README.md                  # v2→v3→v4 + kaynak atıfları
+├── report/                    # Maks. 10 sayfa final PDF
+├── v2_prototype_synthetic/    # Ön çalışma (sentetik)
+├── v3_official_ego/           # Resmi EGO + 6.957 durak
+└── v4_frequency_ml/           # ego-times + 2024 mevsimsellik
+    ├── data/                  # osm_ankara_rail_lines.geojson
+    ├── scripts/               # 04_station_clustering_ml.py
+    └── figures/               # 300 DPI harita ve grafikler</pre>
+          </div>
+
+          <div class="cozy-card p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-serif-cozy text-lg font-bold">Kullanılan Overpass Sorgusu</h2>
+              <button id="copyOverpassBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors" style="background: var(--accent-soft); color: var(--accent);">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Kopyala</span>
+              </button>
+            </div>
+            <pre id="overpassCode" class="cozy-soft p-4 text-xs overflow-x-auto font-mono leading-relaxed">[out:json][timeout:60];
+area["name"="Ankara"]["admin_level"="4"]->.ankara;
+(
+  way["railway"~"^(subway|light_rail)$"](area.ankara);
+  relation["route"~"^(subway|light_rail)$"](area.ankara);
+  node["railway"="station"]["station"~"^(subway|light_rail)$"](area.ankara);
+);
+out geom;</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-xs muted">
+    Hacettepe Üniversitesi · Geomatik Mühendisliği · GMT 352 Final Projesi · Doğrulanmış verilerle hazırlandı.
+  </footer>
+
+  <div id="toast" class="toast">Kopyalandı!</div>
+
+  <script>
+    const STAGES = {
+      v2: {
+        badge: "Tamamlandı · Sentetik Prototip",
+        title: "v2 — final 2 denemesi (Ön Çalışma)",
+        desc: "Yapay zekâ destekli hızlı prototip olarak kuruldu. Veritabanı mimarisini ve rubriğin yazılı bölümlerini oluşturdu.",
+        bullets: [
+          "651 sentetik otobüs durağı ve 1.944 sentetik yolculuk kaydı.",
+          "Problem Tanımı, BM SKA 11.2.1, Brussel et al. (2019), KVKK / 5378 sayılı kanun metinleri burada hazır.",
+          "Mini-World, 5 aktör ve FR-01..FR-06 gereksinim listesi tanımlı.",
+          "Mamak >1 km erişim boşluğu sentetik veride %66,7 görünüyordu."
+        ]
+      },
+      v3: {
+        badge: "Mevcut Ana Çalışma · Resmi EGO",
+        title: "v3 — final 3 deneme (Gerçek Veri Entegrasyonu)",
+        desc: "Sentetik veriler resmi EGO Metro/Ankaray Excel'leri ve gerçek otobüs duraklarıyla değiştirildi.",
+        bullets: [
+          "6.957 gerçek EGO otobüs durağı (%100 elevation_m dolu: 787–1.420 m).",
+          "54 resmi EGO istasyonu (toplam 511.751 yolcu/gün) ve 25 OSM Ankara ilçesi.",
+          "Mamak >1 km erişim boşluğunun gerçekte %98,4 (ort. 6.600 m) olduğu ortaya çıktı.",
+          "Bilinen eksik: A1 Ankaray sefer sayısı NULL ve v2'deki yazılı bölümler taşınmadı."
+        ]
+      },
+      v4: {
+        badge: "Tamamlandı · Nihai GitHub Sürümü",
+        title: "v4 — Frekans + 2024 Mevsimsellik + ML + OSM Hatları",
+        desc: "665 gerçek EGO sefer çizelgesi, 11/12 resmi 2024 aylık dosya (214 satır), OSM hat geometrileri ve K-Means kümeleme ile tamamlandı.",
+        bullets: [
+          "A1 Ankaray sefer sayısı (A1-D + A1-G = 366,9 sefer/gün) eklendi: Kızılay A1: 21.10 → 31.74 (+10.64, sıra 17 → 3); Dikimevi A1: 18.42 → 27.56 (+9.14, sıra 22 → 6).",
+          "214 satırlık monthly_mode_ridership (11/12 resmi 2024 mod dosyası) yüklendi; Nisan/Mayıs kaynak anomalileri şeffafça işaretlendi.",
+          "K-Means (k=4, seed=352, silhouette 0.302) istasyon tipolojisi üretildi ve ankara_rail_v4.gpkg katmanına eklendi.",
+          "5×300 DPI yayın kalitesinde grafik (fig1–fig5) figures/ klasörüne kaydedildi; GitHub drag-and-drop hazır (maks. dosya 2.34 MB)."
+        ]
+      }
+    };
+
+    const PRESETS = [
+      { label: "Kızılay (M1)", pax: 55353, ppt: 150.42, bus: 66, alerts: 0, isNull: false },
+      { label: "Sıhhiye (M1)", pax: 26040, ppt: 72.74, bus: 55, alerts: 0, isNull: false },
+      { label: "Söğütözü (M2)", pax: 15175, ppt: 65.13, bus: 8, alerts: 0, isNull: false },
+      { label: "ODTÜ (M2)", pax: 7352, ppt: 73.52, bus: 5, alerts: 0, isNull: false },
+      { label: "Dikimevi (A1)", pax: 20192, ppt: 55.03, bus: 14, alerts: 0, isNull: false }
+    ];
+
+    const CHECKLIST = [
+      { id: "c1", text: "v2, v3 ve v4 içeriklerini tek GitHub reposunda birleştir", weight: "Repo", done: true },
+      { id: "c2", text: "CHAT_HISTORY.md ve kişisel Windows yollarını temizle", weight: "Temizlik", done: true },
+      { id: "c3", text: "v2'deki Scopus, SDG, 5378 s. kanun ve Mini-World metinlerini taşı", weight: "%30", done: true },
+      { id: "c4", text: "ER diyagramını schema_v4.sql ile eşitle (lat/lon, computed_at, 9 tablo)", weight: "%15", done: true },
+      { id: "c5", text: "A1 Ankaray sefer sayısını (366,9/gün) doldurup Q4'ü yenile", weight: "%10", done: true },
+      { id: "c6", text: "11/12 2024 aylık mod dosyasını (214 satır) ve OSM hatlarını entegre et", weight: "v4", done: true },
+      { id: "c7", text: "K-Means (k=4, sil. 0.302) ve 5×300 DPI grafikleri üret", weight: "AI/ML", done: true },
+      { id: "c8", text: "Maks. 10 sayfalık final PDF raporu hadi'ye yükle (27 Aralık)", weight: "Final", done: false }
+    ];
+
+    let charts = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function renderStage(key) {
+      const s = STAGES[key];
+      document.querySelectorAll(".stage-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.stage === key);
+      });
+      const el = document.getElementById("stageDetail");
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--accent-soft); color: var(--accent);">${s.badge}</span>
+        </div>
+        <h3 class="font-serif-cozy text-lg font-bold">${s.title}</h3>
+        <p class="text-sm muted mt-1 mb-4">${s.desc}</p>
+        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+          ${s.bullets.map(b => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--sage);"></span><span>${b}</span></li>`).join("")}
+        </ul>
+      `;
+    }
+
+    function updateCalc() {
+      const pax = Number(document.getElementById("inpPax").value);
+      const isNull = document.getElementById("chkNullPpt").checked;
+      const pptRaw = Number(document.getElementById("inpPpt").value);
+      const bus = Number(document.getElementById("inpBus").value);
+      const alerts = Number(document.getElementById("inpAlerts").value);
+
+      document.getElementById("valPax").textContent = pax.toLocaleString("tr-TR");
+      document.getElementById("valPpt").textContent = isNull ? "NULL" : pptRaw.toFixed(2);
+      document.getElementById("inpPpt").disabled = isNull;
+      document.getElementById("inpPpt").style.opacity = isNull ? "0.45" : "1";
+      document.getElementById("valBus").textContent = bus;
+      document.getElementById("valAlerts").textContent = alerts;
+
+      const demand = (pax / 55353) * 45.0;
+      const load = isNull ? 0 : (pptRaw / 150.42) * 25.0;
+      const feeder = bus < 5 ? 15.0 : (bus < 12 ? 8.0 : 2.0);
+      const alertPts = Math.min(alerts * 3.0, 15.0);
+      const total = demand + load + feeder + alertPts;
+
+      let tier = "LOW", color = "#5a7860", bg = "#dfe9e0";
+      if (total >= 50) { tier = "CRITICAL"; color = "#b24a38"; bg = "#f6ddd8"; }
+      else if (total >= 30) { tier = "HIGH"; color = "#b86b43"; bg = "#f2dfd2"; }
+      else if (total >= 18) { tier = "MEDIUM"; color = "#a8792c"; bg = "#f6ead2"; }
+
+      document.getElementById("scoreTotal").textContent = total.toFixed(2);
+      const tierEl = document.getElementById("scoreTier");
+      tierEl.textContent = tier;
+      tierEl.style.color = color;
+      tierEl.style.background = bg;
+
+      const bar = document.getElementById("scoreBar");
+      bar.style.width = `${Math.min(100, total)}%`;
+      bar.style.background = color;
+
+      document.getElementById("brkDemand").textContent = demand.toFixed(2);
+      document.getElementById("brkLoad").textContent = load.toFixed(2);
+      document.getElementById("brkFeeder").textContent = feeder.toFixed(2);
+      document.getElementById("brkAlerts").textContent = alertPts.toFixed(2);
+    }
+
+    function initPresets() {
+      const wrap = document.getElementById("presetBtns");
+      wrap.innerHTML = PRESETS.map((p, idx) =>
+        `<button class="px-3 py-1 rounded-full text-xs font-medium border transition-colors" style="border-color: var(--border); background: var(--surface);" data-preset="${idx}">${p.label}</button>`
+      ).join("");
+      wrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[Number(btn.dataset.preset)];
+          document.getElementById("inpPax").value = p.pax;
+          document.getElementById("inpPpt").value = p.ppt;
+          document.getElementById("inpBus").value = p.bus;
+          document.getElementById("inpAlerts").value = p.alerts;
+          document.getElementById("chkNullPpt").checked = p.isNull;
+          updateCalc();
+        });
+      });
+    }
+
+    function loadChecklistState() {
+      try {
+        const raw = localStorage.getItem("gmt352_cozy_checklist");
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        CHECKLIST.forEach(item => {
+          if (typeof saved[item.id] === "boolean") item.done = saved[item.id];
+        });
+      } catch (_) {}
+    }
+
+    function saveChecklistState() {
+      try {
+        const obj = {};
+        CHECKLIST.forEach(item => { obj[item.id] = item.done; });
+        localStorage.setItem("gmt352_cozy_checklist", JSON.stringify(obj));
+      } catch (_) {}
+    }
+
+    function renderChecklist() {
+      const el = document.getElementById("checklistItems");
+      el.innerHTML = CHECKLIST.map(item => `
+        <label class="cozy-soft px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:opacity-95 transition-opacity">
+          <span class="flex items-center gap-3 text-xs sm:text-sm ${item.done ? "line-through muted" : ""}">
+            <input type="checkbox" data-cid="${item.id}" ${item.done ? "checked" : ""} class="w-4 h-4 rounded accent-[#5a7860]" />
+            <span>${item.text}</span>
+          </span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0" style="background: var(--surface); color: var(--accent);">${item.weight}</span>
+        </label>
+      `).join("");
+
+      el.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const found = CHECKLIST.find(x => x.id === cb.dataset.cid);
+          if (found) found.done = cb.checked;
+          saveChecklistState();
+          renderChecklist();
+        });
+      });
+
+      const doneCount = CHECKLIST.filter(x => x.done).length;
+      const pct = Math.round((doneCount / CHECKLIST.length) * 100);
+      document.getElementById("progressLabel").textContent = `%${pct} (${doneCount}/${CHECKLIST.length})`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.body);
+      return {
+        text: cs.getPropertyValue("--text").trim(),
+        muted: cs.getPropertyValue("--text-muted").trim(),
+        border: cs.getPropertyValue("--border").trim(),
+        accent: cs.getPropertyValue("--accent").trim(),
+        sage: cs.getPropertyValue("--sage").trim(),
+        amber: cs.getPropertyValue("--amber").trim()
+      };
+    }
+
+    function buildCharts() {
+      charts.forEach(c => c.destroy());
+      charts = [];
+      const tc = getThemeColors();
+      Chart.defaults.color = tc.muted;
+      Chart.defaults.borderColor = tc.border;
+      Chart.defaults.font.family = "Inter, sans-serif";
+
+      charts.push(new Chart(document.getElementById("chartLinePax"), {
+        type: "bar",
+        data: {
+          labels: ["M1", "M2", "A1", "M3", "M4"],
+          datasets: [{
+            label: "Günlük Yolcu",
+            data: [197115, 108354, 98386, 69683, 38213],
+            backgroundColor: [tc.accent, tc.amber, "#c98562", tc.sage, "#7d9682"],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      }));
+
+      charts.push(new Chart(document.getElementById("chartGap"), {
+        type: "bar",
+        data: {
+          labels: ["Mamak", "Etimesgut", "Çankaya", "Keçiören", "Altındağ", "Sincan", "Yenimahalle"],
+          datasets: [{
+            label: ">1.000 m (%)",
+            data: [98.4, 84.6, 74.9, 72.8, 72.1, 71.5, 60.5],
+            backgroundColor: [tc.accent, tc.amber, tc.sage, tc.sage, tc.sage, tc.sage, "#8fa893"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, max: 100 } }
+        }
+      }));
+
+      charts.push(new Chart(document.getElementById("chartElev"), {
+        type: "bar",
+        data: {
+          labels: ["Dutluk (M4)", "Demetevler (M1)", "Kuyubaşı (M4)*", "Mecidiye (M4)", "Eryaman 5 (M3)", "Koru (M2)"],
+          datasets: [{
+            label: "Kot Farkı (m)",
+            data: [57.0, 56.0, 50.0, 44.0, 40.0, 39.0],
+            backgroundColor: [tc.amber, tc.amber, "#b24a38", tc.sage, tc.sage, tc.sage],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: (ctx) => ctx.dataIndex === 2 ? "Asansör yok (has_elevator = f)" : ""
+              }
+            }
+          },
+          scales: { y: { beginAtZero: true } }
+        }
+      }));
+
+      charts.push(new Chart(document.getElementById("chartModes"), {
+        type: "doughnut",
+        data: {
+          labels: ["EGO Otobüs", "Metro", "ÖHA Şehiriçi", "Ankaray", "TCDD", "ÖTA Şehiriçi", "Teleferik"],
+          datasets: [{
+            data: [23.00, 11.22, 5.65, 3.29, 2.00, 1.56, 0.13],
+            backgroundColor: [tc.accent, tc.sage, tc.amber, "#c98562", "#7d9682", "#d8b47c", "#9e8c7a"],
+            borderWidth: 2,
+            borderColor: getComputedStyle(document.body).getPropertyValue("--surface").trim()
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "58%",
+          plugins: {
+            legend: { position: "right", labels: { boxWidth: 11, font: { size: 11 } } }
+          }
+        }
+      }));
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast("Overpass sorgusu kopyalandı!")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Overpass sorgusu kopyalandı!");
+      } catch (_) {
+        showToast("Metni elle kopyalayabilirsin.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Event bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${target}`));
+        if (target === "data") buildCharts();
+      });
+    });
+
+    document.querySelectorAll(".stage-pill").forEach(btn => {
+      btn.addEventListener("click", () => renderStage(btn.dataset.stage));
+    });
+
+    ["inpPax", "inpPpt", "inpBus", "inpAlerts", "chkNullPpt"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateCalc);
+      document.getElementById(id).addEventListener("change", updateCalc);
+    });
+
+    document.getElementById("lampToggle").addEventListener("click", () => {
+      document.body.classList.toggle("lamp-mode");
+      const active = document.body.classList.contains("lamp-mode");
+      showToast(active ? "Gece lambası modu açıldı" : "Gün ışığı modu açıldı");
+      if (document.getElementById("tab-data").classList.contains("active")) buildCharts();
+    });
+
+    document.getElementById("copyOverpassBtn").addEventListener("click", () => {
+      copyText(document.getElementById("overpassCode").textContent.trim());
+    });
+
+    // Init
+    loadChecklistState();
+    renderStage("v3");
+    initPresets();
+    updateCalc();
+    renderChecklist();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

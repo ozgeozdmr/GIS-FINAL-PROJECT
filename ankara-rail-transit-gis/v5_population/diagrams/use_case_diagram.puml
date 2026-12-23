@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Ankara Rail Transit GIS (v5 — Population-based SDG 11.2.1) — Use Case Diagram
+
+actor "Commuter / Passenger" as COM
+actor "EGO Operations Officer" as OPS
+actor "Transit Planner" as PLN
+actor "GIS / Urban Analyst" as GIS
+actor "System Admin" as ADM
+
+rectangle "Ankara Rail Transit GIS (v5)" {
+  usecase "UC1 Find nearest rail station &\nfeeder bus routes" as UC1
+  usecase "UC2 Check elevator, tactile paving\n& stop elevation" as UC2
+  usecase "UC3 Report crowding or\nfacility outage" as UC3
+  usecase "UC4 Validate alert & enforce\nstate transitions" as UC4
+  usecase "UC5 View EGO pax/trip &\npriority scenarios (with/without PPT & alerts)" as UC5
+  usecase "UC6 Adjust headways /\nplan extra dispatches" as UC6
+  usecase "UC7 Import OSM, EGO Excel,\ntimetables & WorldPop 2020" as UC7
+  usecase "UC8 Compute SDG 11.2.1 population\ncoverage (bus 500m U rail 1000m)" as UC8
+  usecase "UC9 Export GeoPackage &\n300-DPI figures" as UC9
+  usecase "UC10 Manage roles, backups &\nKVKK compliance" as UC10
+}
+
+COM --> UC1
+COM --> UC2
+COM --> UC3
+OPS --> UC4
+OPS --> UC5
+PLN --> UC5
+PLN --> UC6
+PLN --> UC8
+GIS --> UC7
+GIS --> UC8
+GIS --> UC9
+ADM --> UC10
+
+UC6 ..> UC5 : <<include>>
+UC8 ..> UC7 : <<include>>
+UC4 ..> UC3 : <<extend>>
+@enduml

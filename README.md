@@ -2,7 +2,7 @@
 
 Spatial database, GIS analysis, real EGO timetable frequency modeling, 2024 seasonality, and K-Means station clustering for Ankara's urban rail network (Metro **M1–M4** & Ankaray **A1**, 54 stations) evaluating **UN SDG Indicator 11.2.1**.
 
-- **Interactive Summary Page (GitHub Pages):** [`web/index.html`](web/index.html) (auto-redirected from root [`index.html`](index.html))
+- **Interactive Summary Page (GitHub Pages):** [`[web/index.html](https://ozgeozdmr.github.io/GIS-F-NAL-PROJECT/ankara-rail-transit-gis/web/index.html](https://ozgeozdmr.github.io/GIS-F-NAL-PROJECT/ankara-rail-transit-gis/web/index.html)`](web/index.html) (auto-redirected from root [`index.html`](index.html))
 - **Course:** Hacettepe University · GMT 352 – Geographical Information Systems, Final Project
 - **Stack:** PostgreSQL 15 + PostGIS 3.5 (`EPSG:32636`) · QGIS 3.x GeoPackage · Python (`geopandas`, `psycopg2`, `scikit-learn`, `matplotlib`)
 - **Reference Paper:** Brussel, M., Zuidgeest, M., Pfeffer, K., & van Maarseveen, M. (2019). *Access or Accessibility? A Critique of the Urban Transport SDG Indicator.* **ISPRS International Journal of Geo-Information**, 8(2), 67. https://doi.org/10.3390/ijgi8020067

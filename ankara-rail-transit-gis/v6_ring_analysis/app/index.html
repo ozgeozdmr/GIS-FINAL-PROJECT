@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankara Aktarma &amp; Ring Planlayıcı — v6 Akıllı Asistan</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --panel: #ffffff;
+      --ink: #182230;
+      --muted: #5d6b80;
+      --line: #e2e8f0;
+      --accent: #b81d52;
+      --accent-soft: #fcebf1;
+      --blue: #1f6feb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 4px 18px rgba(24, 34, 48, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    #sidebar {
+      width: 440px;
+      min-width: 380px;
+      max-width: 48vw;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      z-index: 1000;
+      box-shadow: var(--shadow);
+    }
+    header {
+      padding: 14px 18px 12px;
+      background: linear-gradient(135deg, #1b2434 0%, #3a1931 100%);
+      color: #fff;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    header p {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      opacity: 0.82;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+    }
+    .controls {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fafbfd;
+    }
+    .field { position: relative; margin-bottom: 8px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 29, 82, 0.12);
+    }
+    .dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 2000;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .dropdown div {
+      padding: 7px 10px;
+      font-size: 12.2px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dropdown div:hover { background: var(--accent-soft); }
+    .dropdown small { color: var(--muted); margin-left: 4px; }
+    .row { display: flex; gap: 8px; }
+    .row > .field { flex: 1; }
+    .chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 4px 0 8px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .btn-primary {
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: #961642; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toggle-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    /* Results area */
+    #results-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 20px;
+    }
+    .ai-card {
+      background: linear-gradient(135deg, #fdf2f6 0%, #f0f7ff 100%);
+      border: 1px solid #f0c9d8;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .ai-card .ai-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-card p { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; }
+    .ai-ask {
+      display: flex;
+      gap: 6px;
+    }
+    .ai-ask input {
+      flex: 1;
+      padding: 6px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+      border: 1px solid #d5dbe6;
+    }
+    .ai-ask button {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+      border: none;
+      background: #1b2434;
+      color: #fff;
+      cursor: pointer;
+    }
+    .ai-reply {
+      margin-top: 7px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 7px;
+      padding: 6px 9px;
+      border-left: 3px solid var(--accent);
+      display: none;
+      line-height: 1.4;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 12px 0 6px;
+    }
+    .route-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .route-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .route-card.active {
+      border-color: var(--accent);
+      background: #fff9fb;
+      box-shadow: 0 3px 12px rgba(184, 29, 82, 0.12);
+    }
+    .rc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--blue);
+      margin-right: 4px;
+    }
+    .badge.transfer { background: var(--accent); }
+    .badge.ring { background: #111827; }
+    .pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.warn { background: #fee2e2; color: #991b1b; }
+    .pill.long { background: #fef3c7; color: #92400e; }
+    .rc-body { font-size: 12.2px; color: #334155; line-height: 1.45; }
+    .rc-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .empty-msg {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.5;
+    }
+    .disclaimer {
+      font-size: 10.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    /* Map */
+    #map { flex: 1; height: 100vh; }
+    .legend {
+      background: rgba(255,255,255,0.94);
+      padding: 9px 12px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      font-size: 11.5px;
+      line-height: 1.65;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; overflow: auto; height: auto; }
+      #sidebar { width: 100%; max-width: 100%; height: auto; }
+      #map { height: 55vh; min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <header>
+    <h1>Ankara Aktarma &amp; Ring Planlayıcı</h1>
+    <p>Gerçek EGO tarifeleri · 1-Aktarmalı Rota · Akıllı Tavsiye (v6)</p>
+    <div class="stats-bar" id="stats-bar"></div>
+  </header>
+
+  <section class="controls">
+    <div class="field">
+      <label>Başlangıç Durağı</label>
+      <input id="origin-input" type="text" placeholder="Örn: Ortapınar TOKİ, Ahi Mesut, Üreğil..." autocomplete="off" />
+      <div class="dropdown" id="origin-dd"></div>
+    </div>
+    <div class="field">
+      <label>Varış Durağı</label>
+      <input id="dest-input" type="text" placeholder="Örn: Kızılay, Sıhhiye, Ulus, OSB..." autocomplete="off" />
+      <div class="dropdown" id="dest-dd"></div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Gün Tipi</label>
+        <select id="day-select">
+          <option value="0">Hafta içi</option>
+          <option value="1">Cumartesi</option>
+          <option value="2">Pazar</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Kalkış Saati</label>
+        <input id="time-input" type="time" value="07:30" />
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" onclick="setTime('07:00')">07:00</span>
+      <span class="chip" onclick="setTime('07:30')">07:30</span>
+      <span class="chip" onclick="setTime('08:00')">08:00</span>
+      <span class="chip" onclick="setTime('17:30')">17:30</span>
+      <span class="chip" onclick="loadDemo('yenikent')">Demo: Yenikent→Sıhhiye</span>
+      <span class="chip" onclick="loadDemo('eryaman')">Demo: Ahi Mesut→Ulus</span>
+      <span class="chip" onclick="loadDemo('uregil')">Demo: Üreğil→Kızılay</span>
+    </div>
+    <button class="btn-primary" onclick="runSearch()">Aktarmaları ve Tavsiyeyi Hesapla</button>
+    <div class="toggle-row">
+      <label><input type="checkbox" id="toggle-rings" checked onchange="toggleRingsLayer()" /> Önerilen Ring Hatlarını Göster (16)</label>
+      <label><input type="checkbox" id="toggle-rail" checked onchange="toggleRailLayer()" /> Raylı Sistem</label>
+    </div>
+  </section>
+
+  <section id="results-wrap">
+    <div class="empty-msg">
+      Başlangıç ve varış durağı seçip <b>"Aktarmaları ve Tavsiyeyi Hesapla"</b> butonuna basın ya da yukarıdaki <b>Demo</b> etiketlerinden birini tıklayın.
+    </div>
+  </section>
+</aside>
+
+<main id="map"></main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="transit_data.js"></script>
+<script>
+const DATA = window.TRANSIT_DATA;
+const STOPS = DATA.stops;
+const ROUTES = DATA.routes;
+const RAIL = DATA.rail;
+const RINGS = DATA.rings;
+
+let selectedOrigin = null;
+let selectedDest = null;
+let lastResults = null;
+
+// Stats bar
+document.getElementById("stats-bar").innerHTML = `
+  <span class="stat-pill">${DATA.meta.routes_total} EGO Hattı</span>
+  <span class="stat-pill">${DATA.meta.stops_total.toLocaleString("tr-TR")} Durak</span>
+  <span class="stat-pill">${DATA.meta.rail_total} Raylı İst.</span>
+  <span class="stat-pill">${DATA.meta.rings_total} Önerilen Ring</span>
+`;
+
+// Map setup
+const map = L.map("map").setView([39.93, 32.80], 11);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+  attribution: "&copy; OpenStreetMap &copy; CARTO"
+}).addTo(map);
+
+const railLayer = L.layerGroup().addTo(map);
+const ringsLayer = L.layerGroup().addTo(map);
+const routeLayer = L.layerGroup().addTo(map);
+
+const lineColors = { M1: "#e74c3c", M2: "#f39c12", M3: "#2980b9", M4: "#9b59b6", A1: "#16a085" };
+RAIL.forEach(s => {
+  L.circleMarker([s.lat, s.lon], {
+    radius: 4.5, color: "#111", weight: 1,
+    fillColor: lineColors[s.l] || "#333", fillOpacity: 0.92
+  }).bindTooltip(`${s.n} (${s.l})`).addTo(railLayer);
+});
+
+RINGS.forEach(r => {
+  const col = r.is_benchmark ? "#111827" : (r.score >= 70 ? "#c0392b" : r.score >= 63 ? "#e67e22" : "#2563eb");
+  const popup = `
+    <div style="font-family:Segoe UI,sans-serif;font-size:12px;min-width:230px;">
+      <b>${r.id} — ${r.label}</b><br/>
+      <span style="color:${col};font-weight:700;">Skor: ${r.score} / 100</span><hr style="margin:4px 0;"/>
+      <b>Bölge:</b> ${r.district}<br/>
+      <b>Saat Aralığı:</b> ${r.window}<br/>
+      <b>Önerilen Sıklık:</b> ${r.headway} dk · ~${r.est_min} dk tek yön<br/>
+      <small>${r.note}</small>
+    </div>`;
+  L.polyline([[r.o_lat, r.o_lon], [r.d_lat, r.d_lon]], {
+    color: col, weight: r.is_benchmark ? 4.5 : 3, dashArray: r.is_benchmark ? null : "7,6", opacity: 0.85
+  }).bindPopup(popup).bindTooltip(`Ring: ${r.label}`).addTo(ringsLayer);
+  L.circleMarker([r.o_lat, r.o_lon], {
+    radius: r.is_benchmark ? 6 : 4.5, color: col, weight: 2, fillColor: col, fillOpacity: 0.7
+  }).bindPopup(popup).addTo(ringsLayer);
+});
+
+// Legend
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => {
+  const d = L.DomUtil.create("div", "legend");
+  d.innerHTML = `
+    <b>Harita Göstergesi</b><br/>
+    <span class="dot" style="background:#16a34a"></span>Seçili 1. Hat (Direkt / İlk Ayak)<br/>
+    <span class="dot" style="background:#b81d52"></span>2. Hat (Aktarma Sonrası)<br/>
+    <span class="dot" style="background:#f59e0b"></span>Aktarma Durağı<br/>
+    <span class="dot" style="background:#111827"></span>Yenikent–OSB Referans Ring<br/>
+    <span class="dot" style="background:#c0392b"></span>Yüksek Öncelikli Ring Önerisi
+  `;
+  return d;
+};
+legend.addTo(map);
+
+function toggleRingsLayer() {
+  if (document.getElementById("toggle-rings").checked) map.addLayer(ringsLayer);
+  else map.removeLayer(ringsLayer);
+}
+function toggleRailLayer() {
+  if (document.getElementById("toggle-rail").checked) map.addLayer(railLayer);
+  else map.removeLayer(railLayer);
+}
+
+// Search index
+const stopIndex = Object.entries(STOPS).map(([code, s]) => ({
+  code, name: s.n, norm: trNorm(s.n + " " + code), lat: s.lat, lon: s.lon, rc: s.r.length
+}));
+stopIndex.sort((a, b) => b.rc - a.rc);
+
+function trNorm(str) {
+  return (str || "")
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u")
+    .replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c");
+}
+
+function attachAutocomplete(inputId, ddId, onPick) {
+  const inp = document.getElementById(inputId);
+  const dd = document.getElementById(ddId);
+  inp.addEventListener("input", () => {
+    const q = trNorm(inp.value.trim());
+    if (q.length < 2) { dd.style.display = "none"; return; }
+    const hits = stopIndex.filter(x => x.norm.includes(q)).slice(0, 12);
+    if (!hits.length) { dd.style.display = "none"; return; }
+    dd.innerHTML = hits.map(h =>
+      `<div data-code="${h.code}"><b>${h.name}</b> <small>#${h.code} · ${h.rc} hat${h.lat ? "" : " · konumsuz"}</small></div>`
+    ).join("");
+    dd.style.display = "block";
+    dd.querySelectorAll("div").forEach(el => {
+      el.addEventListener("click", () => {
+        const c = el.getAttribute("data-code");
+        inp.value = `${STOPS[c].n} (#${c})`;
+        dd.style.display = "none";
+        onPick(c);
+      });
+    });
+  });
+  document.addEventListener("click", e => {
+    if (!inp.contains(e.target) && !dd.contains(e.target)) dd.style.display = "none";
+  });
+}
+
+attachAutocomplete("origin-input", "origin-dd", c => selectedOrigin = c);
+attachAutocomplete("dest-input", "dest-dd", c => selectedDest = c);
+
+function setTime(t) { document.getElementById("time-input").value = t; }
+function fmtMin(m) {
+  m = ((Math.round(m) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+function parseTimeInput() {
+  const [h, m] = document.getElementById("time-input").value.split(":").map(Number);
+  return h * 60 + m;
+}
+function estOffset(routeCode, stopIdx) {
+  const r = ROUTES[routeCode];
+  if (!r || !r.s.length) return 0;
+  return Math.round((r.d * stopIdx) / Math.max(1, r.s.length - 1));
+}
+function nextDepartures(routeCode, stopIdx, dayIdx, afterMin, limit = 3) {
+  const r = ROUTES[routeCode];
+  if (!r) return [];
+  const off = estOffset(routeCode, stopIdx);
+  const out = [];
+  for (const dep0 of r.t[dayIdx] || []) {
+    const passAtStop = dep0 + off;
+    if (passAtStop >= afterMin && passAtStop <= afterMin + 180) {
+      out.push({ dep0, passAtStop, wait: passAtStop - afterMin });
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
+
+function findBestStopByQuery(query) {
+  const q = trNorm(query);
+  const hits = stopIndex.filter(x => x.norm.includes(q) && x.lat !== null);
+  return hits.length ? hits[0].code : null;
+}
+
+function loadDemo(key) {
+  let o = null, d = null, t = "07:30";
+  if (key === "yenikent") {
+    o = findBestStopByQuery("ortapınar toki") || findBestStopByQuery("yenikent");
+    d = findBestStopByQuery("sıhhiye");
+    t = "07:30";
+  } else if (key === "eryaman") {
+    o = findBestStopByQuery("ahi mesut");
+    d = findBestStopByQuery("ulus");
+    t = "07:40";
+  } else if (key === "uregil") {
+    o = findBestStopByQuery("üreğil");
+    d = findBestStopByQuery("kızılay");
+    t = "07:20";
+  }
+  if (o && d) {
+    selectedOrigin = o;
+    selectedDest = d;
+    document.getElementById("origin-input").value = `${STOPS[o].n} (#${o})`;
+    document.getElementById("dest-input").value = `${STOPS[d].n} (#${d})`;
+    document.getElementById("time-input").value = t;
+    runSearch();
+  }
+}
+
+function runSearch() {
+  const wrap = document.getElementById("results-wrap");
+  if (!selectedOrigin || !selectedDest) {
+    wrap.innerHTML = `<div class="empty-msg">Lütfen açılır listeden hem <b>Başlangıç</b> hem <b>Varış</b> durağı seçin.</div>`;
+    return;
+  }
+  if (selectedOrigin === selectedDest) {
+    wrap.innerHTML = `<div class="empty-msg">Başlangıç ve varış durağı aynı olamaz.</div>`;
+    return;
+  }
+
+  const dayIdx = Number(document.getElementById("day-select").value);
+  const startMin = parseTimeInput();
+  const oStop = STOPS[selectedOrigin];
+  const dStop = STOPS[selectedDest];
+  const oRoutes = oStop.r || [];
+  const dRoutesSet = new Set(dStop.r || []);
+
+  // 1) DIRECT ROUTES
+  const directs = [];
+  for (const rc of oRoutes) {
+    if (!dRoutesSet.has(rc)) continue;
+    const r = ROUTES[rc];
+    const iO = r.s.indexOf(selectedOrigin);
+    const iD = r.s.indexOf(selectedDest);
+    if (iO < 0 || iD <= iO) continue;
+    const deps = nextDepartures(rc, iO, dayIdx, startMin, 3);
+    if (!deps.length) continue;
+    const rideMin = Math.max(2, estOffset(rc, iD) - estOffset(rc, iO));
+    directs.push({
+      type: "DIRECT",
+      r1: rc, iO, iD,
+      boardAt: deps[0].passAtStop,
+      arriveAt: deps[0].passAtStop + rideMin,
+      wait1: deps[0].wait,
+      rideMin,
+      totalMin: deps[0].wait + rideMin,
+      nextTimes: deps.map(x => fmtMin(x.passAtStop)),
+      stopsCount: iD - iO
+    });
+  }
+  directs.sort((a, b) => a.totalMin - b.totalMin);
+
+  // 2) 1-TRANSFER ROUTES
+  const transfers = [];
+  const seenKey = new Set();
+  for (const r1 of oRoutes) {
+    const rt1 = ROUTES[r1];
+    const iO = rt1.s.indexOf(selectedOrigin);
+    if (iO < 0) continue;
+    const deps1 = nextDepartures(r1, iO, dayIdx, startMin, 1);
+    if (!deps1.length) continue;
+    const tBoard1 = deps1[0].passAtStop;
+
+    for (let iT1 = iO + 1; iT1 < rt1.s.length; iT1++) {
+      const tCode = rt1.s[iT1];
+      const tStop = STOPS[tCode];
+      if (!tStop || tStop.r.length < 2) continue;
+      for (const r2 of tStop.r) {
+        if (r2 === r1 || !dRoutesSet.has(r2)) continue;
+        const key = `${r1}>${r2}`;
+        if (seenKey.has(key)) continue;
+        const rt2 = ROUTES[r2];
+        const iT2 = rt2.s.indexOf(tCode);
+        const iD = rt2.s.indexOf(selectedDest);
+        if (iT2 < 0 || iD <= iT2) continue;
+
+        const leg1Min = Math.max(2, estOffset(r1, iT1) - estOffset(r1, iO));
+        const arrT = tBoard1 + leg1Min;
+        const deps2 = nextDepartures(r2, iT2, dayIdx, arrT + 3, 1);
+        if (!deps2.length) continue;
+        const buf = deps2[0].passAtStop - arrT;
+        if (buf > 45) continue;
+        const leg2Min = Math.max(2, estOffset(r2, iD) - estOffset(r2, iT2));
+        const totalMin = (deps2[0].passAtStop + leg2Min) - startMin;
+
+        seenKey.add(key);
+        transfers.push({
+          type: "TRANSFER",
+          r1, r2, tCode, tName: tStop.n,
+          iO, iT1, iT2, iD,
+          board1: tBoard1, arrT, board2: deps2[0].passAtStop,
+          arriveAt: deps2[0].passAtStop + leg2Min,
+          bufferMin: buf,
+          leg1Min, leg2Min,
+          totalMin,
+          wait1: deps1[0].wait
+        });
+      }
+    }
+  }
+  transfers.sort((a, b) => a.totalMin - b.totalMin);
+  const topDirects = directs.slice(0, 4);
+  const topTransfers = transfers.slice(0, 6);
+
+  // Relevant proposed ring check
+  const matchedRing = findRelevantRing(oStop, dStop);
+
+  lastResults = { directs: topDirects, transfers: topTransfers, matchedRing, oStop, dStop, startMin };
+  renderResults(wrap);
+
+  if (topDirects.length) drawOption(topDirects[0], 0, "d");
+  else if (topTransfers.length) drawOption(topTransfers[0], 0, "t");
+  else focusOriginDest();
+}
+
+function findRelevantRing(oStop, dStop) {
+  if (!oStop.lat || !dStop.lat) return null;
+  for (const r of RINGS) {
+    const dKm = haversineKm(oStop.lat, oStop.lon, r.o_lat, r.o_lon);
+    if (dKm <= 2.6) return r;
+  }
+  return null;
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, toR = x => x * Math.PI / 180;
+  const dLat = toR(lat2 - lat1), dLon = toR(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toR(lat1)) * Math.cos(toR(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function buildAiSummary(res) {
+  const { directs, transfers, matchedRing } = res;
+  const parts = [];
+  if (directs.length) {
+    const best = directs[0];
+    parts.push(`En hızlı <b>direkt hat ${best.r1}</b> (${fmtMin(best.boardAt)} kalkış → ~${fmtMin(best.arriveAt)} varış, toplam <b>${best.totalMin} dk</b>). Aktarma riski yok.`);
+  }
+  if (transfers.length) {
+    const safe = transfers.find(t => t.bufferMin >= 6 && t.bufferMin <= 18) || transfers[0];
+    const riskTxt = safe.bufferMin < 6 ? "bekleme kısa (riskli)" : "tampon süresi dengeli";
+    parts.push(`${directs.length ? "Alternatif olarak" : "En iyi seçenek:"} <b>${safe.r1} → ${safe.r2}</b> (${safe.tName} durağında <b>${safe.bufferMin} dk</b> bekleme, ${riskTxt}, toplam <b>${safe.totalMin} dk</b>).`);
+  }
+  if (!directs.length && !transfers.length) {
+    parts.push("Bu saat aralığında seçili iki durak arasında direkt veya 1 aktarmalı eşleşme bulunamadı. Kalkış saatini değiştirmeyi veya yakın bir ana durak/metro istasyonu seçmeyi deneyin.");
+  }
+  if (matchedRing) {
+    parts.push(`<br/><span style="color:#b81d52;font-weight:600;">Ring Önerisi:</span> Bu bölge için analizimizde <b>${matchedRing.label}</b> (${matchedRing.window}, ${matchedRing.headway} dk aralık) öneriliyor.`);
+  }
+  return parts.join(" ");
+}
+
+function answerAiQuestion() {
+  const q = trNorm(document.getElementById("ai-q").value.trim());
+  const box = document.getElementById("ai-reply");
+  if (!lastResults || !q) return;
+  const { directs, transfers, matchedRing } = lastResults;
+  let ans = "";
+  if (q.includes("risk") || q.includes("guven") || q.includes("tampon")) {
+    const safe = transfers.filter(t => t.bufferMin >= 6 && t.bufferMin <= 20).sort((a, b) => a.totalMin - b.totalMin)[0];
+    if (directs.length) ans = `En risksiz seçenek aktarmasız <b>${directs[0].r1}</b> hattıdır (${directs[0].totalMin} dk).`;
+    else if (safe) ans = `En güvenilir aktarma <b>${safe.r1} → ${safe.r2}</b> (${safe.tName} durağında ${safe.bufferMin} dk tampon süre ile toplam ${safe.totalMin} dk).`;
+    else ans = "Mevcut 1 aktarmalı seçeneklerde tampon süreler ideal aralık dışındadır; bir önceki sefere binmeniz önerilir.";
+  } else if (q.includes("hiz") || q.includes("kisa") || q.includes("erken")) {
+    const all = [...directs, ...transfers].sort((a, b) => a.totalMin - b.totalMin);
+    if (all.length) {
+      const b = all[0];
+      ans = b.type === "DIRECT"
+        ? `En hızlı rota <b>${b.r1}</b> (direkt, toplam <b>${b.totalMin} dk</b>, ~${fmtMin(b.arriveAt)} varış).`
+        : `En hızlı rota <b>${b.r1} → ${b.r2}</b> (${b.tName} aktarma, toplam <b>${b.totalMin} dk</b>, ~${fmtMin(b.arriveAt)} varış).`;
+    }
+  } else if (q.includes("ring") || q.includes("oneri") || q.includes("metro")) {
+    ans = matchedRing
+      ? `Evet! Bu kalkış bölgesi için önerilen tampon ring: <b>${matchedRing.label}</b> (${matchedRing.headway} dk sıklık, ${matchedRing.window}). ${matchedRing.note}`
+      : "Bu başlangıç durağına 2.6 km yakınlıkta öncelikli bir ring koridoru bulunmuyor; mevcut hatlar kullanılabilir.";
+  } else if (q.includes("direkt") || q.includes("aktarmasiz")) {
+    ans = directs.length
+      ? `Toplam <b>${directs.length}</b> direkt hat bulundu: ${directs.map(d => `<b>${d.r1}</b> (${d.totalMin} dk)`).join(", ")}.`
+      : "Seçili iki durak arasında bu saat aralığında direkt hat bulunamadı; aktarmalı alternatifleri kullanabilirsiniz.";
+  } else {
+    ans = buildAiSummary(lastResults);
+  }
+  box.innerHTML = ans;
+  box.style.display = "block";
+}
+
+function renderResults(wrap) {
+  const { directs, transfers } = lastResults;
+  let html = `
+    <div class="ai-card">
+      <div class="ai-title">Akıllı Aktarma Asistanı (Veri Tabanlı)</div>
+      <p>${buildAiSummary(lastResults)}</p>
+      <div class="ai-ask">
+        <input id="ai-q" type="text" placeholder="Sor: en risksiz? en hızlı? ring var mı?" onkeydown="if(event.key==='Enter') answerAiQuestion()" />
+        <button onclick="answerAiQuestion()">Sor</button>
+      </div>
+      <div class="ai-reply" id="ai-reply"></div>
+    </div>
+  `;
+
+  if (directs.length) {
+    html += `<div class="sec-title">Direkt Hatlar (${directs.length})</div>`;
+    directs.forEach((d, i) => {
+      html += `
+        <div class="route-card" id="card-d-${i}" onclick='drawOption(lastResults.directs[${i}], ${i}, "d")'>
+          <div class="rc-top">
+            <div><span class="badge">${d.r1}</span><b>${d.totalMin} dk</b></div>
+            <span class="pill ok">Direkt</span>
+          </div>
+          <div class="rc-body">
+            Tahmini biniş <b>~${fmtMin(d.boardAt)}</b> → varış <b>~${fmtMin(d.arriveAt)}</b> (${d.rideMin} dk sürüş, ${d.wait1} dk bekleme)
+          </div>
+          <div class="rc-meta">Sonraki kalkışlar: ${d.nextTimes.join(", ")} · ${d.stopsCount} durak</div>
+        </div>`;
+    });
+  }
+
+  if (transfers.length) {
+    html += `<div class="sec-title">1 Aktarmalı Alternatifler (${transfers.length})</div>`;
+    transfers.forEach((t, i) => {
+      const pCls = t.bufferMin < 6 ? "warn" : t.bufferMin <= 15 ? "ok" : "long";
+      const pTxt = t.bufferMin < 6 ? `Riskli (${t.bufferMin} dk)` : t.bufferMin <= 15 ? `İdeal (${t.bufferMin} dk)` : `Rahat (${t.bufferMin} dk)`;
+      html += `
+        <div class="route-card" id="card-t-${i}" onclick='drawOption(lastResults.transfers[${i}], ${i}, "t")'>
+          <div class="rc-top">
+            <div><span class="badge">${t.r1}</span>→ <span class="badge transfer">${t.r2}</span> <b>${t.totalMin} dk</b></div>
+            <span class="pill ${pCls}">${pTxt}</span>
+          </div>
+          <div class="rc-body">
+            Aktarma: <b>${t.tName}</b> (#${t.tCode})<br/>
+            ~${fmtMin(t.board1)} → ~${fmtMin(t.arrT)} iniş · ~${fmtMin(t.board2)} biniş → <b>~${fmtMin(t.arriveAt)}</b> varış
+          </div>
+          <div class="rc-meta">1. ayak: ${t.leg1Min} dk · Bekleme: ${t.bufferMin} dk · 2. ayak: ${t.leg2Min} dk</div>
+        </div>`;
+    });
+  }
+
+  html += `<div class="disclaimer">
+    <b>Not:</b> Kalkış saatleri gerçek EGO tarifelerindendir (665 hat). Ara durak varış dakikaları toplam sefer süresi üzerinden durak sırasına oranlanarak <i>~tahmini</i> hesaplanmıştır.
+  </div>`;
+  wrap.innerHTML = html;
+}
+
+function segmentCoords(routeCode, iStart, iEnd) {
+  const r = ROUTES[routeCode];
+  const pts = [];
+  for (let i = iStart; i <= iEnd; i++) {
+    const s = STOPS[r.s[i]];
+    if (s && s.lat !== null && s.lon !== null) pts.push([s.lat, s.lon]);
+  }
+  return pts;
+}
+
+function drawOption(opt, idx, kind) {
+  document.querySelectorAll(".route-card").forEach(el => el.classList.remove("active"));
+  const card = document.getElementById(`card-${kind}-${idx}`);
+  if (card) card.classList.add("active");
+  routeLayer.clearLayers();
+
+  const bounds = [];
+  const oS = STOPS[selectedOrigin], dS = STOPS[selectedDest];
+  if (opt.type === "DIRECT") {
+    const pts = segmentCoords(opt.r1, opt.iO, opt.iD);
+    if (pts.length >= 2) {
+      L.polyline(pts, { color: "#16a34a", weight: 5, opacity: 0.9 }).bindTooltip(`Hat ${opt.r1}`).addTo(routeLayer);
+      bounds.push(...pts);
+    }
+  } else {
+    const p1 = segmentCoords(opt.r1, opt.iO, opt.iT1);
+    const p2 = segmentCoords(opt.r2, opt.iT2, opt.iD);
+    if (p1.length >= 2) {
+      L.polyline(p1, { color: "#16a34a", weight: 5, opacity: 0.9 }).bindTooltip(`1. Hat: ${opt.r1}`).addTo(routeLayer);
+      bounds.push(...p1);
+    }
+    if (p2.length >= 2) {
+      L.polyline(p2, { color: "#b81d52", weight: 5, opacity: 0.9 }).bindTooltip(`2. Hat: ${opt.r2}`).addTo(routeLayer);
+      bounds.push(...p2);
+    }
+    const tS = STOPS[opt.tCode];
+    if (tS && tS.lat !== null) {
+      L.circleMarker([tS.lat, tS.lon], {
+        radius: 8, color: "#111", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
+      }).bindTooltip(`Aktarma: ${tS.n} (${opt.bufferMin} dk bekleme)`).addTo(routeLayer);
+    }
+  }
+  if (oS && oS.lat !== null) {
+    L.circleMarker([oS.lat, oS.lon], { radius: 8, color: "#111", weight: 2, fillColor: "#22c55e", fillOpacity: 1 })
+      .bindTooltip(`Başlangıç: ${oS.n}`).addTo(routeLayer);
+    bounds.push([oS.lat, oS.lon]);
+  }
+  if (dS && dS.lat !== null) {
+    L.circleMarker([dS.lat, dS.lon], { radius: 8, color: "#111", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
+      .bindTooltip(`Varış: ${dS.n}`).addTo(routeLayer);
+    bounds.push([dS.lat, dS.lon]);
+  }
+  if (bounds.length) map.fitBounds(bounds, { padding: [45, 45] });
+}
+
+function focusOriginDest() {
+  routeLayer.clearLayers();
+  const pts = [];
+  [selectedOrigin, selectedDest].forEach(c => {
+    const s = STOPS[c];
+    if (s && s.lat !== null) pts.push([s.lat, s.lon]);
+  });
+  if (pts.length) map.fitBounds(pts, { padding: [60, 60] });
+}
+</script>
+</body>
+</html>

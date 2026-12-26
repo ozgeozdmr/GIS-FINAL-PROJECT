@@ -14,10 +14,10 @@ Spatial Decision Support System (SDSS) and open-source GIS analysis pipeline for
 This project evolved from a synthetic prototype (`v2`) into a **Spatial Decision Support System (SDSS) / Open-Source Analysis Pipeline** spanning **`v2 → v3 → v4 → v5_population → v6_ring_analysis`**.
 
 - **Core question:** *Which Ankara neighbourhoods have convenient public-transport access under UN SDG Indicator 11.2.1 when measured by real population rather than area, where are the high-capacity rail bottlenecks and feeder-frequency gaps, and which corridors should be prioritised for peak-hour ring/feeder bus routes?*
-- **Resulting product:**
-  1. **Normalized Spatial Database & GIS Package (`v5_population/`):** 12-table 3NF PostGIS database (`ankara_rail_v5`), QGIS GeoPackage (`ankara_rail_v5.gpkg`), WorldPop 2020 population-based SDG 11.2.1 coverage, EGO timetables, seasonality (anomalies excluded), sensitivity checks, and exploratory K-Means typology.
-  2. **Ring / Feeder Route Optimization & Interactive Maps (`v6_ring_analysis/`):** Enriched 9,325-stop bus dataset (`6,957` EGO + `2,368` OSM Overpass), real 07:00–09:00 / 17:00–19:00 peak headways for 665 EGO routes, ranked Top 20 ring-bus corridor candidates, interactive Folium map, and standalone transfer simulation web app.
-  3. **Consolidated Final Report:** [`report/FINAL_REPORT.md`](report/FINAL_REPORT.md).
+- **Resulting product (`final_urun/`):**
+  1. **Normalized Spatial Database & GIS Package (`final_urun/v5_population/`):** 12-table 3NF PostGIS database (`ankara_rail_v5`), QGIS GeoPackage (`ankara_rail_v5.gpkg`), WorldPop 2020 population-based SDG 11.2.1 coverage, EGO timetables, seasonality (anomalies excluded), sensitivity checks, and exploratory K-Means typology.
+  2. **Ring / Feeder Route Optimization & Interactive Maps (`final_urun/v6_ring_analysis/`):** Enriched 9,325-stop bus dataset (`6,957` EGO + `2,368` OSM Overpass), real 07:00–09:00 / 17:00–19:00 peak headways for 665 EGO routes, ranked Top 20 ring-bus corridor candidates, interactive Folium map, and standalone transfer & buffer-ring comparison app.
+  3. **Consolidated Final Report:** [`final_urun/report/FINAL_REPORT.md`](final_urun/report/FINAL_REPORT.md).
 
 ---
 
@@ -25,13 +25,13 @@ This project evolved from a synthetic prototype (`v2`) into a **Spatial Decision
 
 | Output | Description | Direct Link |
 |---|---|---|
-| **Portal / Landing Page** | Single browser entry point linking all final outputs | [`index.html`](index.html) |
-| **Final Report** | Consolidated v2–v6 synthesis, findings & usage guide | [`report/FINAL_REPORT.md`](report/FINAL_REPORT.md) |
-| **SDG 11.2.1 Web Presentation (`v5`)** | Interactive charts, Mamak revision, 300-DPI figures & UML SVGs | [`web/index.html`](web/index.html) |
-| **Population & Accessibility Package (`v5`)** | PostGIS SQL schema, queries, GeoPackage, diagrams, figures & scripts | [`v5_population/`](v5_population/) · [Run Guide](v5_population/README_RUN.md) |
-| **Ring Optimization Map (`v6.1 OSM`)** | Interactive Folium map of 9,325 stops & Top 20 ring candidates | [`v6_ring_analysis/ring_analysis_map_v6_osm.html`](v6_ring_analysis/ring_analysis_map_v6_osm.html) |
-| **Transfer & Ring Simulation App (`v6.1`)** | Standalone client-side transfer & ring simulation interface | [`v6_ring_analysis/app/index.html`](v6_ring_analysis/app/index.html) |
-| **Ring Analysis Folder (`v6`)** | Top 20 CSV, merged GeoPackage, peak headways & Python scripts | [`v6_ring_analysis/`](v6_ring_analysis/) |
+| **Unified Presentation Page** | Single browser entry point linking all final outputs | [`index.html`](index.html) |
+| **Final Report** | Consolidated v2–v6 synthesis, findings & usage guide | [`final_urun/report/FINAL_REPORT.md`](final_urun/report/FINAL_REPORT.md) |
+| **Population & Accessibility Package (`v5`)** | PostGIS SQL schema, queries, GeoPackage, diagrams, figures & scripts | [`final_urun/v5_population/`](final_urun/v5_population/) · [Run Guide](final_urun/v5_population/README_RUN.md) |
+| **Ring Optimization Map (`v6.1 OSM`)** | Interactive map of 9,325 stops & Top 20 ring candidates | [`final_urun/v6_ring_analysis/ring_analysis_map_v6_osm.html`](final_urun/v6_ring_analysis/ring_analysis_map_v6_osm.html) |
+| **Transfer & Ring Planner App (`v6.1 Demo`)** | Standalone client-side transfer & buffer-ring comparison interface | [`final_urun/v6_ring_analysis/app/index.html`](final_urun/v6_ring_analysis/app/index.html) |
+| **Ring Analysis Folder (`v6`)** | Top 20 CSV, merged GeoPackage, peak headways & Python scripts | [`final_urun/v6_ring_analysis/`](final_urun/v6_ring_analysis/) |
+| **Development Archive (`v2`–`v4`)** | Historical evolution snapshots | [`gelisim_sureci/`](gelisim_sureci/) |
 
 ---
 
@@ -53,31 +53,32 @@ This project evolved from a synthetic prototype (`v2`) into a **Spatial Decision
 
 ```text
 ankara-rail-transit-gis/
-├── README.md                                   # Release overview & entry point
-├── index.html                                  # Browser landing page for final outputs
-├── report/
-│   └── FINAL_REPORT.md                         # Consolidated final report (v2–v6)
-├── web/
-│   └── index.html                              # v5 SDG 11.2.1 presentation page
-├── v5_population/                              # Active spatial DB & SDG 11.2.1 release
-│   ├── 01_Project_Specification_and_Results.md
-│   ├── README_RUN.md
-│   ├── data/                                   # ankara_rail_v5.gpkg, WorldPop TIF, CSVs, raw_ego/
-│   ├── diagrams/                               # ER, Use-Case, Sequence, State-Machine (.mmd/.puml/.svg/.png)
-│   ├── figures/                                # 5× 300-DPI PNG figures
-│   ├── scripts/                                # 00..06 ETL, sensitivity, GPKG export, K-Means, figures
-│   └── sql/                                    # schema_v5.sql, queries_v5.sql, test_alert_trigger.sql, output
-├── v6_ring_analysis/                           # Ring/feeder optimization & interactive maps
-│   ├── ring_analysis_map_v6_osm.html           # Interactive Folium map
-│   ├── ring_candidates_top20_v6_osm.csv        # Ranked Top 20 ring corridor candidates
-│   ├── ring_candidates_summary_v6_osm.png      # Summary chart
-│   ├── merged_bus_stops_v6.gpkg                # 9,325 merged EGO + OSM bus stops
-│   ├── ego_peak_headways.csv                   # 665 routes real peak-hour headways
-│   └── app/
-│       └── index.html                          # Standalone transfer & ring simulation app
-├── v2_prototype_synthetic/                     # Historical archive: initial synthetic prototype
-├── v3_official_ego/                            # Historical archive: official EGO v3
-└── v4_frequency_ml/                            # Historical archive: frequency & ML v4
+├── README.md                                         # Release overview & entry point
+├── index.html                                        # Unified final presentation page (GitHub Pages root)
+├── final_urun/                                       # Final Product (v1.0-final)
+│   ├── report/
+│   │   └── FINAL_REPORT.md                           # Consolidated final report (v2–v6)
+│   ├── v5_population/                                # Active spatial DB & SDG 11.2.1 release
+│   │   ├── 01_Project_Specification_and_Results.md
+│   │   ├── README_RUN.md
+│   │   ├── data/                                     # ankara_rail_v5.gpkg, WorldPop TIF, CSVs, raw_ego/
+│   │   ├── diagrams/                                 # ER, Use-Case, Sequence, State-Machine (.mmd/.puml/.svg/.png)
+│   │   ├── figures/                                  # 5× 300-DPI PNG figures
+│   │   ├── scripts/                                  # 00..06 ETL, sensitivity, GPKG export, K-Means, figures
+│   │   └── sql/                                      # schema_v5.sql, queries_v5.sql, test_alert_trigger.sql, output
+│   └── v6_ring_analysis/                             # Ring/feeder optimization & interactive maps
+│       ├── ring_analysis_map_v6_osm.html             # Interactive Esri/Folium map
+│       ├── ring_candidates_top20_v6_osm.csv          # Ranked Top 20 ring corridor candidates
+│       ├── ring_candidates_summary_v6_osm.png        # Summary chart
+│       ├── merged_bus_stops_v6.gpkg                  # 9,325 merged EGO + OSM bus stops
+│       ├── ego_peak_headways.csv                     # 665 routes real peak-hour headways
+│       ├── audit_v6.py                               # Data & demo verification script
+│       └── app/
+│           └── index.html                            # Standalone transfer & buffer-ring planner (Demo)
+└── gelisim_sureci/                                   # Development Process Archive (v2 → v4)
+    ├── v2_prototype_synthetic/                       # Initial synthetic prototype
+    ├── v3_official_ego/                              # Official EGO baseline
+    └── v4_frequency_ml/                              # Timetables & K-Means expansion
 ```
 
 ---

@@ -25,7 +25,7 @@ V6_DIR = os.path.dirname(APP_DIR)
 V5_GPKG = os.path.abspath(os.path.join(V6_DIR, "..", "v5_population", "data", "ankara_rail_v5.gpkg"))
 MERGED_GPKG = os.path.join(V6_DIR, "merged_bus_stops_v6.gpkg")
 TOP20_CSV = os.path.join(V6_DIR, "ring_candidates_top20_v6_osm.csv")
-EGO_TIMES_DIR = os.path.abspath(os.path.join(V6_DIR, "..", "..", "transit-tr-main", "transit-tr-main", "android-legacy", "assets", "ego-times"))
+EGO_TIMES_DIR = os.path.abspath(os.path.join(V6_DIR, "..", "..", "..", "transit-tr-main", "transit-tr-main", "android-legacy", "assets", "ego-times"))
 
 OUT_JS = os.path.join(APP_DIR, "transit_data.js")
 

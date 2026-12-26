@@ -26,7 +26,7 @@ warnings.filterwarnings("ignore")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 V5_GPKG = os.path.abspath(os.path.join(BASE_DIR, "..", "v5_population", "data", "ankara_rail_v5.gpkg"))
-EGO_TIMES_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "..", "transit-tr-main", "transit-tr-main", "android-legacy", "assets", "ego-times"))
+EGO_TIMES_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "..", "..", "transit-tr-main", "transit-tr-main", "android-legacy", "assets", "ego-times"))
 
 OUT_OSM_JSON = os.path.join(BASE_DIR, "osm_ankara_bus_stops.json")
 OUT_OSM_GPKG = os.path.join(BASE_DIR, "osm_ankara_bus_stops.gpkg")

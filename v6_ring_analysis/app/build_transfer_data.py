@@ -131,15 +131,21 @@ def main():
             "is_benchmark": True,
         }
     ]
-    # Rail lookup for destination coords
+    # Rail lookup for destination coords & district_id lookup for accurate origin matching
     rail_ll = {r["n"]: [r["lat"], r["lon"]] for r in rail_list}
-    # Load origin coords by re-running lightweight lookup from merged stops
+    districts_gdf = gpd.read_file(V5_GPKG, layer="district")
+    dist_name_to_id = {str(r["name"]).strip().lower(): int(r["district_id"]) for _, r in districts_gdf.iterrows()}
+    # Load origin coords by filtering within the corridor's own district first
     ms_all = gpd.read_file(MERGED_GPKG).to_crs(epsg=4326)
     for _, row in top_df.iterrows():
         st_name = row["corridor_label"].split("→")[1].split("(")[0].strip()
         d_ll = rail_ll.get(st_name, [39.92, 32.85])
         neigh = row["corridor_label"].split("→")[0].strip().replace(" Mh.", "")
-        match = ms_all[ms_all["location_text"].fillna("").str.contains(neigh, case=False, regex=False)]
+        d_id = dist_name_to_id.get(str(row["district"]).strip().lower())
+        pool = ms_all[ms_all["district_id"] == d_id] if d_id is not None else ms_all
+        match = pool[pool["location_text"].fillna("").str.contains(neigh, case=False, regex=False)]
+        if len(match) == 0:
+            match = ms_all[ms_all["location_text"].fillna("").str.contains(neigh, case=False, regex=False)]
         if len(match) > 0:
             o_lat = round(float(match.geometry.y.mean()), 5)
             o_lon = round(float(match.geometry.x.mean()), 5)

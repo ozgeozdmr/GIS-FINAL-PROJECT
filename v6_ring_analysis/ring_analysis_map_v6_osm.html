@@ -32,12 +32,73 @@
                     left: 0.0%;
                     top: 0.0%;
                 }
-                .leaflet-container { font-size: 1rem; }
+                .leaflet-container { font-size: 1rem; font-family: "Segoe UI", system-ui, sans-serif; }
+                .leaflet-popup-content-wrapper {
+                    background: #ffffff !important;
+                    border: 1px solid rgba(158, 75, 115, 0.22) !important;
+                    border-radius: 12px !important;
+                    color: #3a2232 !important;
+                    box-shadow: 0 10px 26px -12px rgba(58, 34, 50, 0.25) !important;
+                }
+                .leaflet-control-layers {
+                    background: rgba(255, 255, 255, 0.95) !important;
+                    border: 1px solid rgba(158, 75, 115, 0.22) !important;
+                    border-radius: 12px !important;
+                    color: #3a2232 !important;
+                    box-shadow: 0 8px 22px -12px rgba(58, 34, 50, 0.22) !important;
+                }
+                .map-topbar {
+                    position: fixed;
+                    top: 12px;
+                    left: 56px;
+                    z-index: 1000;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 8px 14px;
+                    border-radius: 14px;
+                    background: rgba(253, 249, 251, 0.94);
+                    border: 1px solid rgba(158, 75, 115, 0.22);
+                    box-shadow: 0 10px 26px -14px rgba(58, 34, 50, 0.26);
+                    backdrop-filter: blur(8px);
+                    color: #3a2232;
+                    font-family: "Segoe UI", system-ui, sans-serif;
+                }
+                .map-topbar-title { font-weight: 700; font-size: 13.5px; line-height: 1.2; }
+                .map-topbar-sub { font-size: 11px; color: #684359; }
+                .map-back-btn {
+                    margin-left: 6px;
+                    padding: 4px 10px;
+                    border-radius: 999px;
+                    background: linear-gradient(135deg, #9e4b73, #be7296);
+                    color: #fff !important;
+                    text-decoration: none !important;
+                    font-size: 11.5px;
+                    font-weight: 600;
+                    white-space: nowrap;
+                }
+                .map-back-btn:hover { opacity: 0.92; }
             </style>
         
 </head>
 <body>
-    
+    <div class="map-topbar">
+        <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0;">
+            <circle cx="32" cy="32" r="30" fill="rgba(238,241,246,0.75)" stroke="rgba(168,177,191,0.7)" stroke-width="1.3"/>
+            <g fill="none" stroke="#9e4b73" stroke-width="3.0" stroke-linecap="round">
+                <path d="M 27 57 A 25 25 0 1 1 37 57"/>
+                <path d="M 27 57 L 27 50.5 A 18.5 18.5 0 1 1 37 50.5 L 37 44"/>
+                <path d="M 27 44 A 12 12 0 1 1 44 32 L 38.5 32"/>
+                <path d="M 27 37.5 A 6 6 0 1 1 37 37.5"/>
+            </g>
+            <circle cx="32" cy="32" r="2.8" fill="#c99b68"/>
+        </svg>
+        <div>
+            <div class="map-topbar-title">Önerilen Ring Koridorları Haritası (v6.1 OSM)</div>
+            <div class="map-topbar-sub">9.325 Durak · 54 Raylı İstasyon · İlk 20 Ring Koridoru</div>
+        </div>
+        <a class="map-back-btn" href="../index.html">← Ana Sunuş</a>
+    </div>
     
             <div class="folium-map" id="map_79cece1b4077cb202eb1bb07fb61b925" ></div>
         
@@ -61,8 +122,8 @@
         
     
             var tile_layer_08a984393db8d2ff8a16fd67c613182c = L.tileLayer(
-                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-                {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e", "detectRetina": false, "maxNativeZoom": 20, "maxZoom": 20, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abcd", "tms": false}
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                {"attribution": "Tiles \u0026copy; Esri \u2014 Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom", "detectRetina": false, "maxNativeZoom": 19, "maxZoom": 19, "minZoom": 0, "noWrap": false, "opacity": 1, "tms": false}
             );
         
     

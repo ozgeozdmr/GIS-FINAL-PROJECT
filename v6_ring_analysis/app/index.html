@@ -3,28 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ankara Aktarma &amp; Ring Planlayıcı — v6 Akıllı Asistan</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>Ankara Aktarma &amp; Ring Planlayıcı (DEMO) — v6 Akıllı Asistan</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #f4f6fa;
+      --bg: #fff6fa;
       --panel: #ffffff;
-      --ink: #182230;
-      --muted: #5d6b80;
-      --line: #e2e8f0;
-      --accent: #b81d52;
-      --accent-soft: #fcebf1;
+      --ink: #3d1530;
+      --muted: #6d214f;
+      --line: rgba(184, 37, 111, 0.16);
+      --accent: #b8256f;
+      --accent-soft: #fce8f2;
+      --rose: #d9488b;
+      --gold: #e09f5c;
       --blue: #1f6feb;
       --green: #16a34a;
       --amber: #d97706;
       --red: #dc2626;
-      --shadow: 0 4px 18px rgba(24, 34, 48, 0.08);
+      --shadow: 0 4px 18px rgba(61, 21, 48, 0.10);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(190, 114, 150, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 15%, rgba(186, 195, 209, 0.22), transparent 36%),
+        var(--bg);
       color: var(--ink);
       height: 100vh;
       display: flex;
@@ -32,22 +37,55 @@
     }
     /* Sidebar */
     #sidebar {
+      position: relative;
       width: 440px;
       min-width: 380px;
       max-width: 48vw;
-      background: var(--panel);
-      border-right: 1px solid var(--line);
+      background: #fdf9fb;
+      border-right: 1px solid rgba(158, 75, 115, 0.16);
       display: flex;
       flex-direction: column;
       height: 100vh;
       z-index: 1000;
-      box-shadow: var(--shadow);
+      box-shadow: 4px 0 24px -14px rgba(58, 34, 50, 0.18);
+    }
+    #sidebarGlitter {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
     }
     header {
       padding: 14px 18px 12px;
-      background: linear-gradient(135deg, #1b2434 0%, #3a1931 100%);
+      background: linear-gradient(135deg, #4b2c40 0%, #864568 100%);
       color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     }
+    .hdr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hdr-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .back-link {
+      font-size: 11px;
+      color: #eef1f6;
+      text-decoration: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 231, 238, 0.4);
+      background: rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.22); }
     header h1 {
       margin: 0;
       font-size: 16.5px;
@@ -144,16 +182,79 @@
     .btn-primary {
       width: 100%;
       padding: 9px 12px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #9e4b73 0%, #be7296 100%);
       color: #fff;
       font-weight: 600;
       font-size: 13.5px;
       cursor: pointer;
-      transition: background 0.15s;
+      box-shadow: 0 6px 16px -8px rgba(158, 75, 115, 0.5);
+      transition: opacity 0.15s;
     }
-    .btn-primary:hover { background: #961642; }
+    .btn-primary:hover { opacity: 0.93; }
+    .demo-tag {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 2px 7px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e7d1b6, #c99b68);
+      color: #3a2232;
+      vertical-align: middle;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0 6px;
+    }
+    .mode-btn {
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 9px;
+      border: 1px solid rgba(168, 177, 191, 0.45);
+      background: linear-gradient(145deg, #ffffff, #f4f6fa);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #4b2c40, #684359);
+      color: #fff;
+      border-color: rgba(200, 208, 220, 0.4);
+      box-shadow: 0 3px 10px -4px rgba(58, 34, 50, 0.35);
+    }
+    .compare-box {
+      background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(242,245,249,0.90) 60%, rgba(250,242,246,0.92) 100%);
+      border: 1px solid rgba(168, 177, 191, 0.42);
+      border-left: 4px solid #3c8c66;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 6px 16px -12px rgba(68,76,92,0.22);
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .compare-col {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(168, 177, 191, 0.36);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .compare-col.highlight {
+      border-color: rgba(60, 140, 102, 0.55);
+      background: #f3faf6;
+    }
     .toggle-row {
       display: flex;
       align-items: center;
@@ -170,11 +271,12 @@
       padding: 12px 16px 20px;
     }
     .ai-card {
-      background: linear-gradient(135deg, #fdf2f6 0%, #f0f7ff 100%);
-      border: 1px solid #f0c9d8;
-      border-radius: 10px;
+      background: linear-gradient(140deg, rgba(252, 244, 248, 0.96) 0%, rgba(240, 244, 249, 0.92) 100%);
+      border: 1px solid rgba(168, 177, 191, 0.42);
+      border-radius: 12px;
       padding: 11px 13px;
       margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
     }
     .ai-card .ai-title {
       font-size: 12px;
@@ -225,19 +327,20 @@
       margin: 12px 0 6px;
     }
     .route-card {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 10px;
+      background: linear-gradient(145deg, #ffffff 0%, #f7f9fc 65%, #fdf8fb 100%);
+      border: 1px solid rgba(168, 177, 191, 0.38);
+      border-radius: 11px;
       padding: 10px 12px;
       margin-bottom: 8px;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
       transition: all 0.14s;
     }
-    .route-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .route-card:hover { border-color: rgba(158, 75, 115, 0.45); transform: translateY(-1px); }
     .route-card.active {
       border-color: var(--accent);
-      background: #fff9fb;
-      box-shadow: 0 3px 12px rgba(184, 29, 82, 0.12);
+      background: linear-gradient(145deg, #fff9fb 0%, #f7ebf1 100%);
+      box-shadow: 0 4px 14px -6px rgba(158, 75, 115, 0.28);
     }
     .rc-top {
       display: flex;
@@ -286,12 +389,26 @@
     /* Map */
     #map { flex: 1; height: 100vh; }
     .legend {
-      background: rgba(255,255,255,0.94);
-      padding: 9px 12px;
-      border-radius: 8px;
-      box-shadow: var(--shadow);
+      background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(244,246,250,0.92) 60%, rgba(253,247,250,0.94) 100%);
+      border: 1px solid rgba(168, 177, 191, 0.45);
+      padding: 10px 13px;
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 22px -12px rgba(68, 76, 92, 0.28);
       font-size: 11.5px;
-      line-height: 1.65;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+    .leaflet-popup-content-wrapper {
+      background: linear-gradient(145deg, #ffffff 0%, #f5f7fb 100%);
+      border: 1px solid rgba(168, 177, 191, 0.45);
+      border-radius: 12px;
+      color: var(--ink);
+    }
+    .leaflet-control-layers {
+      border-radius: 10px !important;
+      border: 1px solid rgba(168, 177, 191, 0.48) !important;
+      background: rgba(253, 250, 252, 0.94) !important;
+      box-shadow: 0 6px 18px -10px rgba(68, 76, 92, 0.28) !important;
     }
     .dot {
       display: inline-block;
@@ -305,14 +422,59 @@
       #sidebar { width: 100%; max-width: 100%; height: auto; }
       #map { height: 55vh; min-height: 360px; }
     }
+    /* Thin glitter line on hover over clickable items */
+    a, button, .chip, .route-card {
+      position: relative;
+      overflow: hidden;
+    }
+    a::after, button::after, .chip::after, .route-card::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 2px;
+      height: 1.8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.95) 28%, rgba(244,196,122,0.95) 50%, rgba(248,184,218,0.95) 72%, transparent 100%);
+      background-size: 200% 100%;
+      opacity: 0;
+      transform: scaleX(0.25);
+      transition: opacity .22s ease, transform .3s ease;
+      pointer-events: none;
+    }
+    a:hover::after, button:hover::after, .chip:hover::after, .route-card:hover::after {
+      opacity: 1;
+      transform: scaleX(1);
+      animation: glitterLineSweep 1.1s linear infinite;
+    }
+    @keyframes glitterLineSweep {
+      0% { background-position: 180% 0; }
+      100% { background-position: -180% 0; }
+    }
   </style>
 </head>
 <body>
 
 <aside id="sidebar">
+  <canvas id="sidebarGlitter" aria-hidden="true"></canvas>
   <header>
-    <h1>Ankara Aktarma &amp; Ring Planlayıcı</h1>
-    <p>Gerçek EGO tarifeleri · 1-Aktarmalı Rota · Akıllı Tavsiye (v6)</p>
+    <div class="hdr-top">
+      <div class="hdr-brand">
+        <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0;">
+          <circle cx="32" cy="32" r="30" fill="rgba(238,241,246,0.16)" stroke="rgba(226,231,238,0.6)" stroke-width="1.4"/>
+          <g fill="none" stroke="#f7ebf1" stroke-width="3.0" stroke-linecap="round">
+            <path d="M 27 57 A 25 25 0 1 1 37 57"/>
+            <path d="M 27 57 L 27 50.5 A 18.5 18.5 0 1 1 37 50.5 L 37 44"/>
+            <path d="M 27 44 A 12 12 0 1 1 44 32 L 38.5 32"/>
+            <path d="M 27 37.5 A 6 6 0 1 1 37 37.5"/>
+          </g>
+          <circle cx="32" cy="32" r="2.8" fill="#e7d1b6"/>
+        </svg>
+        <h1>Ankara Aktarma &amp; Ring Planlayıcı <span class="demo-tag">DEMO</span></h1>
+      </div>
+      <a class="back-link" href="../../index.html">← Ana Sunuş</a>
+    </div>
+    <p>Transit Veri Arayüzü (Demo) · Gerçek EGO tarifeleri · 1-Aktarmalı Rota · Tampon Ring Karşılaştırması</p>
     <div class="stats-bar" id="stats-bar"></div>
   </header>
 
@@ -351,6 +513,10 @@
       <span class="chip" onclick="loadDemo('uregil')">Demo: Üreğil→Kızılay</span>
     </div>
     <button class="btn-primary" onclick="runSearch()">Aktarmaları ve Tavsiyeyi Hesapla</button>
+    <div class="mode-switch" role="group" aria-label="Tampon Ring Modu">
+      <button type="button" class="mode-btn" id="mode-without" onclick="setRingMode(false)">Mevcut Ağ (Ring Hariç)</button>
+      <button type="button" class="mode-btn active" id="mode-with" onclick="setRingMode(true)">Tampon Ringler Dahil</button>
+    </div>
     <div class="toggle-row">
       <label><input type="checkbox" id="toggle-rings" checked onchange="toggleRingsLayer()" /> Önerilen Ring Hatlarını Göster (16)</label>
       <label><input type="checkbox" id="toggle-rail" checked onchange="toggleRailLayer()" /> Raylı Sistem</label>
@@ -366,7 +532,7 @@
 
 <main id="map"></main>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="transit_data.js"></script>
 <script>
 const DATA = window.TRANSIT_DATA;
@@ -378,6 +544,7 @@ const RINGS = DATA.rings;
 let selectedOrigin = null;
 let selectedDest = null;
 let lastResults = null;
+let includeProposedRings = true;
 
 // Stats bar
 document.getElementById("stats-bar").innerHTML = `
@@ -387,11 +554,27 @@ document.getElementById("stats-bar").innerHTML = `
   <span class="stat-pill">${DATA.meta.rings_total} Önerilen Ring</span>
 `;
 
-// Map setup
+// Map setup — Esri World Street Map default + Light Gray + Topo (verified HTTP 200, no API key, works on file:// & GitHub Pages)
 const map = L.map("map").setView([39.93, 32.80], 11);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-  attribution: "&copy; OpenStreetMap &copy; CARTO"
-}).addTo(map);
+const esriStreets = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19,
+  attribution: "Tiles &copy; Esri"
+});
+const esriGray = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16,
+  attribution: "Tiles &copy; Esri"
+});
+const esriTopo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19,
+  attribution: "Tiles &copy; Esri"
+});
+esriStreets.addTo(map);
+L.control.layers(
+  { "Esri Sokak Haritası": esriStreets, "Esri Açık Gri": esriGray, "Esri Topografik": esriTopo },
+  null,
+  { position: "topright" }
+).addTo(map);
+setTimeout(() => map.invalidateSize(), 150);
 
 const railLayer = L.layerGroup().addTo(map);
 const ringsLayer = L.layerGroup().addTo(map);
@@ -522,6 +705,9 @@ function nextDepartures(routeCode, stopIdx, dayIdx, afterMin, limit = 3) {
 
 function findBestStopByQuery(query) {
   const q = trNorm(query);
+  const re = new RegExp(`(^|[\\s\\-\\/\\.])${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+  const exactWord = stopIndex.filter(x => re.test(x.norm) && x.lat !== null);
+  if (exactWord.length) return exactWord[0].code;
   const hits = stopIndex.filter(x => x.norm.includes(q) && x.lat !== null);
   return hits.length ? hits[0].code : null;
 }
@@ -529,16 +715,16 @@ function findBestStopByQuery(query) {
 function loadDemo(key) {
   let o = null, d = null, t = "07:30";
   if (key === "yenikent") {
-    o = findBestStopByQuery("ortapınar toki") || findBestStopByQuery("yenikent");
-    d = findBestStopByQuery("sıhhiye");
+    o = STOPS["50079"] ? "50079" : findBestStopByQuery("yenikent");
+    d = STOPS["11669"] ? "11669" : findBestStopByQuery("sıhhiye");
     t = "07:30";
   } else if (key === "eryaman") {
-    o = findBestStopByQuery("ahi mesut");
-    d = findBestStopByQuery("ulus");
+    o = STOPS["50596"] ? "50596" : findBestStopByQuery("korkut ata");
+    d = STOPS["30023"] ? "30023" : findBestStopByQuery("ulus");
     t = "07:40";
   } else if (key === "uregil") {
-    o = findBestStopByQuery("üreğil");
-    d = findBestStopByQuery("kızılay");
+    o = STOPS["31067"] ? "31067" : findBestStopByQuery("üreğil");
+    d = STOPS["11622"] ? "11622" : findBestStopByQuery("kızılay");
     t = "07:20";
   }
   if (o && d) {
@@ -646,24 +832,71 @@ function runSearch() {
   const topDirects = directs.slice(0, 4);
   const topTransfers = transfers.slice(0, 6);
 
-  // Relevant proposed ring check
+  // Relevant proposed ring check & ring-included simulation option
   const matchedRing = findRelevantRing(oStop, dStop);
+  const ringOpt = matchedRing ? computeRingOption(matchedRing, oStop, dStop, startMin) : null;
 
-  lastResults = { directs: topDirects, transfers: topTransfers, matchedRing, oStop, dStop, startMin };
+  lastResults = { directs: topDirects, transfers: topTransfers, matchedRing, ringOpt, oStop, dStop, startMin };
   renderResults(wrap);
 
-  if (topDirects.length) drawOption(topDirects[0], 0, "d");
+  if (includeProposedRings && ringOpt && !topDirects.length) drawOption(ringOpt, 0, "r");
+  else if (topDirects.length) drawOption(topDirects[0], 0, "d");
   else if (topTransfers.length) drawOption(topTransfers[0], 0, "t");
   else focusOriginDest();
 }
 
+function setRingMode(include) {
+  includeProposedRings = include;
+  document.getElementById("mode-with").classList.toggle("active", include);
+  document.getElementById("mode-without").classList.toggle("active", !include);
+  const cb = document.getElementById("toggle-rings");
+  if (cb) {
+    cb.checked = include;
+    toggleRingsLayer();
+  }
+  if (lastResults) {
+    renderResults(document.getElementById("results-wrap"));
+    if (include && lastResults.ringOpt && !lastResults.directs.length) drawOption(lastResults.ringOpt, 0, "r");
+    else if (lastResults.directs.length) drawOption(lastResults.directs[0], 0, "d");
+    else if (lastResults.transfers.length) drawOption(lastResults.transfers[0], 0, "t");
+  }
+}
+
 function findRelevantRing(oStop, dStop) {
   if (!oStop.lat || !dStop.lat) return null;
+  let best = null, bestDist = 3.2;
   for (const r of RINGS) {
     const dKm = haversineKm(oStop.lat, oStop.lon, r.o_lat, r.o_lon);
-    if (dKm <= 2.6) return r;
+    if (dKm <= bestDist) { bestDist = dKm; best = r; }
   }
-  return null;
+  return best;
+}
+
+function computeRingOption(r, oStop, dStop, startMin) {
+  const deps = r.departures || [];
+  let dep = deps.find(m => m >= startMin);
+  if (dep === undefined) {
+    dep = startMin + Math.max(3, Math.round(r.headway / 2));
+  }
+  const wait1 = Math.max(0, dep - startMin);
+  const ringRide = Math.max(5, Math.round(r.est_min || 15));
+  const railTransferBuf = 5;
+  const railDistKm = haversineKm(r.d_lat, r.d_lon, dStop.lat, dStop.lon) * 1.22;
+  const railRide = Math.max(4, Math.round((railDistKm / 34) * 60));
+  const totalMin = wait1 + ringRide + railTransferBuf + railRide;
+  return {
+    type: "RING",
+    ring: r,
+    board1: dep,
+    arrRail: dep + ringRide,
+    boardRail: dep + ringRide + railTransferBuf,
+    arriveAt: startMin + totalMin,
+    wait1,
+    ringRide,
+    bufferMin: railTransferBuf,
+    railRide,
+    totalMin
+  };
 }
 
 function haversineKm(lat1, lon1, lat2, lon2) {
@@ -729,10 +962,11 @@ function answerAiQuestion() {
 }
 
 function renderResults(wrap) {
-  const { directs, transfers } = lastResults;
+  const { directs, transfers, ringOpt } = lastResults;
+  const bestExisting = [...directs, ...transfers].sort((a, b) => a.totalMin - b.totalMin)[0] || null;
   let html = `
     <div class="ai-card">
-      <div class="ai-title">Akıllı Aktarma Asistanı (Veri Tabanlı)</div>
+      <div class="ai-title">Akıllı Aktarma Asistanı (Demo · ${includeProposedRings ? "Tampon Ringler Dahil" : "Mevcut Ağ / Ring Hariç"})</div>
       <p>${buildAiSummary(lastResults)}</p>
       <div class="ai-ask">
         <input id="ai-q" type="text" placeholder="Sor: en risksiz? en hızlı? ring var mı?" onkeydown="if(event.key==='Enter') answerAiQuestion()" />
@@ -741,6 +975,47 @@ function renderResults(wrap) {
       <div class="ai-reply" id="ai-reply"></div>
     </div>
   `;
+
+  if (ringOpt) {
+    const diffTxt = bestExisting
+      ? (bestExisting.totalMin - ringOpt.totalMin > 0
+          ? `<b style="color:#16a34a;">${bestExisting.totalMin - ringOpt.totalMin} dk daha hızlı</b>`
+          : (bestExisting.totalMin - ringOpt.totalMin === 0 ? `<b>Eşit süre</b>` : `${ringOpt.totalMin - bestExisting.totalMin} dk fark`))
+      : `<b style="color:#16a34a;">Yeni raylı bağlantı</b>`;
+    html += `
+      <div class="compare-box">
+        <div><b>Tampon Ring Karşılaştırması:</b> ${includeProposedRings ? "Önerilen Tampon Ringler <u>Dahil</u>" : "Mevcut Ağ (Ring <u>Hariç</u>)"} · ${diffTxt}</div>
+        <div class="compare-grid">
+          <div class="compare-col ${!includeProposedRings ? "highlight" : ""}">
+            <div style="font-size:10.5px;color:var(--muted);font-weight:700;">MEVCUT AĞ (RİNG HARİÇ)</div>
+            <div><b>${bestExisting ? bestExisting.totalMin + " dk" : "Eşleşme yok"}</b></div>
+            <div style="font-size:11px;color:var(--muted);">${bestExisting ? (bestExisting.type === "DIRECT" ? "Direkt " + bestExisting.r1 : bestExisting.r1 + " → " + bestExisting.r2) : "Direkt/1-aktarma bulunamadı"}</div>
+          </div>
+          <div class="compare-col ${includeProposedRings ? "highlight" : ""}">
+            <div style="font-size:10.5px;color:#166534;font-weight:700;">TAMPON RİNG + RAYLI (DAHİL)</div>
+            <div><b>~${ringOpt.totalMin} dk</b></div>
+            <div style="font-size:11px;color:var(--muted);">${ringOpt.ring.id} · ${ringOpt.ring.headway} dk sıklık</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (includeProposedRings && ringOpt) {
+    html += `<div class="sec-title">Önerilen Tampon Ring + Raylı Bağlantı (1)</div>`;
+    html += `
+      <div class="route-card" id="card-r-0" onclick='drawOption(lastResults.ringOpt, 0, "r")'>
+        <div class="rc-top">
+          <div><span class="badge ring">${ringOpt.ring.id}</span>→ <span class="badge transfer">Raylı Sistem</span> <b>~${ringOpt.totalMin} dk</b></div>
+          <span class="pill ok">İdeal — aktarmaya kalan süre ${ringOpt.bufferMin} dk</span>
+        </div>
+        <div class="rc-body">
+          <b>${ringOpt.ring.label}</b><br/>
+          ~${fmtMin(ringOpt.board1)} ring biniş → ~${fmtMin(ringOpt.arrRail)} istasyon → ~${fmtMin(ringOpt.boardRail)} metro/raylı → <b>~${fmtMin(ringOpt.arriveAt)}</b> varış
+        </div>
+        <div class="rc-meta">Ring: ${ringOpt.ringRide} dk · Aktarma: ${ringOpt.bufferMin} dk · Raylı ayak (tahm.): ${ringOpt.railRide} dk · ${ringOpt.ring.window}</div>
+      </div>`;
+  }
 
   if (directs.length) {
     html += `<div class="sec-title">Direkt Hatlar (${directs.length})</div>`;
@@ -763,7 +1038,11 @@ function renderResults(wrap) {
     html += `<div class="sec-title">1 Aktarmalı Alternatifler (${transfers.length})</div>`;
     transfers.forEach((t, i) => {
       const pCls = t.bufferMin < 6 ? "warn" : t.bufferMin <= 15 ? "ok" : "long";
-      const pTxt = t.bufferMin < 6 ? `Riskli (${t.bufferMin} dk)` : t.bufferMin <= 15 ? `İdeal (${t.bufferMin} dk)` : `Rahat (${t.bufferMin} dk)`;
+      const pTxt = t.bufferMin < 6
+        ? `Riskli — aktarmaya kalan süre ${t.bufferMin} dk`
+        : t.bufferMin <= 15
+          ? `İdeal — aktarmaya kalan süre ${t.bufferMin} dk`
+          : `Rahat — aktarmaya kalan süre ${t.bufferMin} dk`;
       html += `
         <div class="route-card" id="card-t-${i}" onclick='drawOption(lastResults.transfers[${i}], ${i}, "t")'>
           <div class="rc-top">
@@ -774,13 +1053,13 @@ function renderResults(wrap) {
             Aktarma: <b>${t.tName}</b> (#${t.tCode})<br/>
             ~${fmtMin(t.board1)} → ~${fmtMin(t.arrT)} iniş · ~${fmtMin(t.board2)} biniş → <b>~${fmtMin(t.arriveAt)}</b> varış
           </div>
-          <div class="rc-meta">1. ayak: ${t.leg1Min} dk · Bekleme: ${t.bufferMin} dk · 2. ayak: ${t.leg2Min} dk</div>
+          <div class="rc-meta">1. ayak: ${t.leg1Min} dk · Aktarmaya kalan süre: ${t.bufferMin} dk · 2. ayak: ${t.leg2Min} dk</div>
         </div>`;
     });
   }
 
   html += `<div class="disclaimer">
-    <b>Not:</b> Kalkış saatleri gerçek EGO tarifelerindendir (665 hat). Ara durak varış dakikaları toplam sefer süresi üzerinden durak sırasına oranlanarak <i>~tahmini</i> hesaplanmıştır.
+    <b>Demo Notu:</b> Kalkış saatleri gerçek EGO tarifelerindendir (665 hat). Ara durak varış dakikaları ve tampon ring + raylı sistem bağlantısı <i>~tahmini</i> simülasyon olarak hesaplanır.
   </div>`;
   wrap.innerHTML = html;
 }
@@ -803,7 +1082,17 @@ function drawOption(opt, idx, kind) {
 
   const bounds = [];
   const oS = STOPS[selectedOrigin], dS = STOPS[selectedDest];
-  if (opt.type === "DIRECT") {
+  if (opt.type === "RING") {
+    const r = opt.ring;
+    const pRing = [[oS.lat, oS.lon], [r.o_lat, r.o_lon], [r.d_lat, r.d_lon]];
+    const pRail = [[r.d_lat, r.d_lon], [dS.lat, dS.lon]];
+    L.polyline(pRing, { color: "#111827", weight: 5, opacity: 0.95 }).bindTooltip(`Önerilen Tampon Ring: ${r.label}`).addTo(routeLayer);
+    L.polyline(pRail, { color: "#b81d52", weight: 4.5, dashArray: "8,6", opacity: 0.9 }).bindTooltip("Raylı Sistem Bağlantısı (tahm.)").addTo(routeLayer);
+    L.circleMarker([r.d_lat, r.d_lon], {
+      radius: 8, color: "#111", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
+    }).bindTooltip(`Raylı Aktarma İstasyonu (${opt.bufferMin} dk)`).addTo(routeLayer);
+    bounds.push(...pRing, ...pRail);
+  } else if (opt.type === "DIRECT") {
     const pts = segmentCoords(opt.r1, opt.iO, opt.iD);
     if (pts.length >= 2) {
       L.polyline(pts, { color: "#16a34a", weight: 5, opacity: 0.9 }).bindTooltip(`Hat ${opt.r1}`).addTo(routeLayer);
@@ -849,6 +1138,74 @@ function focusOriginDest() {
   });
   if (pts.length) map.fitBounds(pts, { padding: [60, 60] });
 }
+
+// Fine glitter / shimmer (sim) on sidebar
+(function initSidebarGlitter() {
+  const c = document.getElementById("sidebarGlitter");
+  const sb = document.getElementById("sidebar");
+  if (!c || !sb) return;
+  const ctx = c.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const COLORS = [
+    "255, 255, 255",
+    "226, 232, 240",
+    "248, 190, 220",
+    "235, 184, 118"
+  ];
+  let W = 0, H = 0, specks = [];
+  function resize() {
+    W = sb.clientWidth;
+    H = sb.clientHeight;
+    c.width = W * dpr;
+    c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(48, Math.max(24, Math.floor((W * H) / 10000)));
+    specks = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 0.8 + Math.random() * 1.5,
+      star: Math.random() < 0.35,
+      col: COLORS[Math.floor(Math.random() * COLORS.length)],
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.014 + Math.random() * 0.02
+    }));
+  }
+  function drawStar(x, y, r, alpha, col) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = `rgba(${col}, ${alpha})`;
+    ctx.beginPath();
+    const outer = r * 2.2, inner = r * 0.45;
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? outer : inner;
+      const ang = (i * Math.PI) / 4;
+      const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of specks) {
+      s.phase += s.speed;
+      const a = 0.14 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
+      if (s.star) {
+        drawStar(s.x, s.y, s.r, a, s.col);
+      } else {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${s.col}, ${a})`;
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  tick();
+})();
 </script>
 </body>
 </html>

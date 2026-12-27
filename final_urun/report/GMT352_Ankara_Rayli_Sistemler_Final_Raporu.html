@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GMT 352 Final Project Report — Ankara Rail Transit and Bus Feeder GIS Analysis</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 16mm 14mm 16mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Georgia, serif;
+      color: #111111;
+      font-size: 9.7pt;
+      line-height: 1.46;
+      background: #ffffff;
+    }
+    .page {
+      page-break-after: always;
+      height: 266mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .page:last-child { page-break-after: auto; }
+    .page-body { flex: 1; }
+    .page-footer {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 0.75pt solid #444444;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: #333333;
+    }
+    .title-block {
+      text-align: center;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1.5pt solid #111111;
+    }
+    .title-block .meta {
+      font-size: 8.4pt;
+      color: #222222;
+    }
+    h2 {
+      font-size: 11.4pt;
+      font-weight: bold;
+      color: #000000;
+      margin: 0 0 9px;
+      padding-bottom: 3px;
+      border-bottom: 0.9pt solid #222222;
+    }
+    h3 {
+      font-size: 10pt;
+      font-weight: bold;
+      color: #111111;
+      margin: 12px 0 5px;
+    }
+    p {
+      margin: 0 0 7.5px;
+      text-align: justify;
+    }
+    ul {
+      margin: 4px 0 9px;
+      padding-left: 18px;
+    }
+    li {
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.3pt;
+      color: #111111;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 8.5pt;
+      line-height: 1.34;
+    }
+    table.compact {
+      margin: 6px 0 9px;
+      font-size: 8.2pt;
+      line-height: 1.26;
+    }
+    table.compact th {
+      padding: 3.8px 5px;
+    }
+    table.compact td {
+      padding: 3.2px 5px;
+    }
+    caption {
+      text-align: left;
+      font-size: 8.7pt;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #111111;
+    }
+    th {
+      border-top: 1.2pt solid #111111;
+      border-bottom: 0.8pt solid #111111;
+      background: #f3f3f3;
+      font-weight: bold;
+      text-align: left;
+      padding: 4.5px 6px;
+    }
+    td {
+      padding: 4px 6px;
+      border-bottom: 0.4pt solid #cccccc;
+      vertical-align: top;
+    }
+    tbody tr:last-child td {
+      border-bottom: 1.2pt solid #111111;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .note-box {
+      border-left: 2.2pt solid #222222;
+      padding: 7px 11px;
+      margin: 8px 0 11px;
+      background: #fafafa;
+      font-size: 9pt;
+      line-height: 1.42;
+    }
+    .fig-wrap {
+      text-align: center;
+      margin: 8px 0 10px;
+    }
+    .fig-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border: 0.5pt solid #bbbbbb;
+    }
+    .fig-cap {
+      font-size: 8.2pt;
+      margin-top: 4px;
+      color: #222222;
+      text-align: center;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 7px 0 9px;
+    }
+    .small { font-size: 8.3pt; }
+    .cover-page {
+      page-break-after: always;
+      height: 266mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: 18mm 10mm 12mm;
+      border: 1.2pt solid #222222;
+    }
+    .cover-top .uni {
+      font-size: 13pt;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cover-top .fac {
+      font-size: 11pt;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .cover-top .dept {
+      font-size: 10.5pt;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #333333;
+    }
+    .cover-mid {
+      max-width: 155mm;
+    }
+    .cover-mid .course-tag {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #222222;
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+    .cover-mid .rule {
+      width: 60mm;
+      height: 1.5pt;
+      background: #111111;
+      margin: 0 auto 16px;
+    }
+    .cover-mid h1 {
+      font-size: 18pt;
+      line-height: 1.32;
+      margin: 0 0 14px;
+      font-weight: bold;
+      color: #000000;
+    }
+    .cover-mid .subtitle {
+      font-size: 11pt;
+      color: #333333;
+      font-style: italic;
+      margin: 0 0 24px;
+    }
+    .cover-info {
+      width: 125mm;
+      margin: 0 auto;
+      border-top: 1pt solid #333333;
+      border-bottom: 1pt solid #333333;
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 10.5pt;
+      line-height: 1.7;
+    }
+    .cover-info .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cover-info .lbl {
+      font-weight: bold;
+      color: #222222;
+    }
+    .cover-bottom {
+      font-size: 10pt;
+      color: #222222;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================= COVER PAGE (1 / 10) ================= -->
+<section class="cover-page">
+  <div class="cover-top">
+    <div class="uni">Hacettepe University</div>
+    <div class="fac">Faculty of Engineering</div>
+    <div class="dept">Department of Geomatics Engineering</div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="course-tag">GMT 352 – Geographical Information Systems</div>
+    <div class="rule"></div>
+    <h1>Public Transport Access Analysis (UN SDG 11.2.1) and Peak-Hour Ring Bus Planning for Ankara's Urban Rail Network</h1>
+    <div class="subtitle">Final Project Report</div>
+
+    <div class="cover-info">
+      <div class="row"><span class="lbl">Student Name:</span><span>Özge Özdemir</span></div>
+      <div class="row"><span class="lbl">Student ID:</span><span>2220674014</span></div>
+      <div class="row"><span class="lbl">Instructor:</span><span>Dr. Berk Anbaroğlu</span></div>
+      <div class="row"><span class="lbl">Repository:</span><span><code>github.com/ozgeozdmr/GIS-FINAL-PROJECT</code></span></div>
+      <div class="row"><span class="lbl">Release:</span><span><code>v1.0-final</code> (<code>main</code> &amp; <code>release/v1.0-final</code>)</span></div>
+      <div class="row"><span class="lbl">CRS &amp; Tools:</span><span><code>EPSG:32636</code> · PostGIS 3.5, QGIS 3.x, Python</span></div>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <strong>Ankara, Turkey</strong>
+  </div>
+</section>
+
+<!-- ================= PAGE 2 / 10 ================= -->
+<section class="page">
+  <div class="page-body">
+    <div class="title-block">
+      <div class="meta">
+        <strong>GMT 352 – Geographical Information Systems · Final Project Report</strong> ·
+        Özge Özdemir (2220674014) · <code>github.com/ozgeozdmr/GIS-FINAL-PROJECT</code>
+      </div>
+    </div>
+
+    <h2>1. Introduction and Project Goal</h2>
+    <p>
+      This report presents the GMT 352 final project, <strong>Ankara Rail Transit GIS (<code>ankara-rail-transit-gis</code>)</strong>. We started with a synthetic prototype and improved it step by step (<code>v2 → v3 → v4 → v5_population → v6_ring_analysis</code>). In the end, we built an open-source 3NF PostGIS spatial database, a reproducible analysis workflow, and an interactive web map.
+    </p>
+    <p>
+      In this project, we study Ankara's urban rail network (<strong>M1–M4 Metro</strong> and <strong>A1 Ankaray</strong>, <strong>54 stations</strong>, <strong>511,751 daily passengers</strong>) together with the EGO bus feeder network. Our core engineering question is: <em>When we measure UN SDG Indicator 11.2.1 with real population instead of land area, which parts of Ankara have convenient access, where are the capacity and terrain bottlenecks, and where should new peak-hour ring bus routes be prioritised?</em>
+    </p>
+
+    <div class="note-box">
+      <strong>Reference Paper (Scopus Q1) — Brussel et al. (2019), <em>ISPRS IJGI</em>, 8(2), 67:</strong> This paper critiques UN SDG 11.2.1 for measuring only physical proximity to a stop (<em>access</em>) rather than effective reach to jobs and services (<em>accessibility</em>). Guided by this finding, we replaced our early area-based proxy with a <strong>WorldPop 2020 (100 m) population method</strong>, and extended our database with passenger load (<code>pax_per_trip</code>), 500 m elevation relief, 2024 monthly seasonality, OSM wheelchair tags, and peak-hour ring bus corridor planning.
+    </div>
+
+    <h3>1.1 Main Results</h3>
+    <ul>
+      <li><strong>Ankara SDG 11.2.1 Population Coverage (<code>v5</code>):</strong> Across Ankara, <strong>5,295,517 out of 6,206,673 residents (85.32%)</strong> live inside a 500 m bus buffer or a 1,000 m rail buffer. Bus stops alone cover 85.12%, while rail stations alone cover 14.94% (+0.20% extra over buses).</li>
+      <li><strong>Mamak Equity Finding:</strong> Mamak has <strong>0 rail stations</strong> and only <strong>1.56%</strong> rail coverage (14,282 people), yet <strong>95.39%</strong> of its population (871,687) lives within 500 m of an EGO bus stop. Mamak therefore has dense local bus stops, but urgently needs high-capacity rail and direct feeder links.</li>
+      <li><strong>Peak-Hour Ring Buses (<code>v6</code>):</strong> Merging 6,957 EGO stops with 2,368 OSM stops (<strong>9,325 stops total</strong>) and 665 real EGO timetables identified the <strong>Top 20 ring bus corridors</strong>. The top three are Ahi Mesut → Eryaman 1-2 (M3), Atakent → Devlet Mahallesi (M3), and Mareşal Çakmak → Harikalar Diyarı (M3).</li>
+    </ul>
+
+    <h3>1.2 Project Folder Structure</h3>
+    <p>
+      In our GitHub repository, development snapshots and final deliverables are organized in two top-level folders:
+    </p>
+    <table>
+      <caption>Table 1. Folder layout of the final repository (<code>v1.0-final</code>)</caption>
+      <thead>
+        <tr>
+          <th style="width:28%;">Folder / File</th>
+          <th style="width:17%;">Role</th>
+          <th>Contents and Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>index.html</code>, <code>README.md</code></td>
+          <td>Entry Point</td>
+          <td>Main web page (works on GitHub Pages and locally) and project summary.</td>
+        </tr>
+        <tr>
+          <td><code>final_urun/v5_population/</code></td>
+          <td>Final — DB &amp; SDG</td>
+          <td>12-table 3NF PostGIS database (<code>ankara_rail_v5</code>), <code>ankara_rail_v5.gpkg</code>, WorldPop TIF, 5 figures, and 4 UML/ER diagrams.</td>
+        </tr>
+        <tr>
+          <td><code>final_urun/v6_ring_analysis/</code></td>
+          <td>Final — Ring &amp; App</td>
+          <td>9,325-stop <code>merged_bus_stops_v6.gpkg</code>, 665 peak headways, Top 20 CSV, Esri map, and Transfer Planner (Demo).</td>
+        </tr>
+        <tr>
+          <td><code>final_urun/report/</code></td>
+          <td>Final — Report</td>
+          <td>Technical summary (<code>FINAL_REPORT.md</code>) and this 10-page final report (PDF/HTML).</td>
+        </tr>
+        <tr>
+          <td><code>gelisim_sureci/v2..v4/</code></td>
+          <td>Old Versions</td>
+          <td>Earlier iterations: <code>v2_prototype_synthetic</code>, <code>v3_official_ego</code>, and <code>v4_frequency_ml</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 2 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 3 / 10 (NEW: MINI-WORLD, STAKEHOLDERS & REQUIREMENTS) ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>2. Mini-World, Stakeholders (Actors), and System Requirements</h2>
+
+    <h3>2.1 Mini-World Definition</h3>
+    <p>
+      Our <strong>mini-world</strong> models Ankara's integrated urban public transport ecosystem across all <strong>25 administrative districts</strong> (<code>admin_level=6</code>). It captures the spatial and operational relationships between <strong>5 urban rail lines</strong> (<code>M1–M4</code> Metro and <code>A1</code> Ankaray, 136.5 km OSM double-track geometry), <strong>54 rail stations</strong> carrying 511,751 official daily passengers, <strong>6,957 official EGO bus stops</strong> (expanded to <strong>9,325 stops</strong> with OSM in <code>v6</code>), <strong>520 bus routes</strong> linked via 31,062 stop–route pairs, <strong>665 real EGO timetables</strong>, <strong>164,727 WorldPop 100 m population cells</strong>, 11 official 2024 monthly mode-level ridership files, and station-level operational alerts.
+    </p>
+
+    <h3>2.2 Stakeholders and System Actors</h3>
+    <p>
+      <strong>Key Stakeholders:</strong> EGO General Directorate, Ankara Metropolitan Municipality (ABB), Ministry of Transport and Infrastructure, disability advocacy groups, and daily Ankara commuters. Table 2 defines the five core system actors and how each interacts with our geospatial database and web tools.
+    </p>
+    <table class="compact">
+      <caption>Table 2. System actors and how the GIS platform serves each user group</caption>
+      <thead>
+        <tr>
+          <th style="width:24%;">Actor</th>
+          <th style="width:46%;">Primary Tasks and System Usage</th>
+          <th style="width:30%;">Main System Modules Used</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Commuter / Passenger</strong></td>
+          <td>Locate the nearest rail station and feeder bus frequency, check elevator/wheelchair tags and 500 m terrain relief, simulate transfer wait times, and report station outages.</td>
+          <td>Transfer &amp; Ring Planner (<code>app/index.html</code>), Interactive Map, <code>service_alert</code></td>
+        </tr>
+        <tr>
+          <td><strong>EGO Operations Officer</strong></td>
+          <td>Validate incoming <code>service_alert</code> events, monitor <em>CRITICAL</em> station loads (e.g., Kızılay M1), coordinate peak-hour bus dispatches, and advance alert lifecycle states.</td>
+          <td><code>service_alert</code> (status guard trigger), <code>Q4</code> capacity view, <code>Q7</code> feeder hubs</td>
+        </tr>
+        <tr>
+          <td><strong>Transit Planner</strong></td>
+          <td>Evaluate SDG 11.2.1 gaps (e.g., Mamak), compare <code>v3 vs v4/v5</code> capacity rankings, review 2024 seasonality, and prioritize Top 20 peak-hour ring corridors and fleet needs.</td>
+          <td><code>Q1–Q8</code> SQL analytics, <code>v6</code> Ring Map &amp; Top 20 CSV, sensitivity tests</td>
+        </tr>
+        <tr>
+          <td><strong>GIS / Urban Analyst</strong></td>
+          <td>Ingest OSM layers, WorldPop rasters, and EGO Excel/timetable files; run PostGIS spatial joins, K-Means clustering, and export standalone QGIS GeoPackages.</td>
+          <td>Python ETL scripts (<code>00..06</code>), PostGIS (<code>ankara_rail_v5</code>), QGIS <code>.gpkg</code></td>
+        </tr>
+        <tr>
+          <td><strong>System Administrator</strong></td>
+          <td>Manage database roles, schema integrity, automated backups, data provenance tags (<code>is_synthetic</code>, <code>is_anomaly</code>), and KVKK privacy compliance.</td>
+          <td>PostgreSQL/PostGIS roles, <code>schema_v5.sql</code>, <code>audit_v6.py</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2.3 Functional and Non-Functional Requirements</h3>
+    <div class="two-col">
+      <div>
+        <p class="small"><strong>Functional Requirements (FR):</strong></p>
+        <ul class="small">
+          <li><strong>FR-01 Spatial Enrichment:</strong> Automatically assign each station and bus stop to its district via <code>ST_Within</code> triggers.</li>
+          <li><strong>FR-02 Nearest-Station KNN:</strong> Compute nearest rail station and Euclidean distance (<code>dist_to_station_m</code>) using PostGIS KNN (<code>&lt;-&gt;</code>).</li>
+          <li><strong>FR-03 Load &amp; Proxy Calculation:</strong> Derive <code>pax_per_trip</code> and fill missing <code>A1</code> trip counts via <code>EGO_TIMETABLE_PROXY</code>.</li>
+          <li><strong>FR-04 Capacity Prioritization:</strong> Rank all 54 stations across 8 periods (including <code>NO-PPT</code> and <code>ALERTS</code> scenarios).</li>
+          <li><strong>FR-05 SDG 11.2.1 &amp; Terrain Queries:</strong> Compute population-based 500 m / 1,000 m coverage, feeder gaps, and 500 m elevation relief.</li>
+          <li><strong>FR-06 Alert Lifecycle Guard:</strong> Enforce valid state transitions (<code>detected → validated → scheduled → in_action → resolved → closed</code>) in SQL.</li>
+          <li><strong>FR-07 Ring Optimization &amp; Web Demo:</strong> Identify Top 20 peak-hour ring corridors and compare transfer times in a client-side app.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="small"><strong>Non-Functional Requirements (NFR):</strong></p>
+        <ul class="small">
+          <li><strong>Spatial Accuracy:</strong> Unified metric CRS <strong>EPSG:32636</strong> (UTM Zone 36N) with GiST spatial indexes on all geometry columns.</li>
+          <li><strong>Relational Integrity:</strong> Full <strong>Third Normal Form (3NF)</strong> with PK, FK, UNIQUE, CHECK constraints, and trigger validation.</li>
+          <li><strong>Privacy &amp; Ethics:</strong> Strict compliance with <strong>KVKK (Law No. 6698)</strong> (no personal smart-card IDs) and <strong>Law No. 5378</strong> (disability accessibility audit).</li>
+          <li><strong>Portability &amp; Openness:</strong> Fully reproducible open-source stack (PostGIS, QGIS <code>.gpkg</code>, Python), GitHub-ready (&lt; 25 MB/file), and zero-server HTML demos.</li>
+        </ul>
+        <div class="note-box" style="margin-top:8px; font-size:8.3pt;">
+          <strong>Sample Queries Overview (<code>queries_v5.sql</code> — 8 Core Queries):</strong><br/>
+          <code>Q1/Q1b/Q1c</code> SDG 11.2.1 population coverage &amp; TÜİK check ·
+          <code>Q2</code> Multi-modal stops within 500 m ·
+          <code>Q3</code> Rail line efficiency ·
+          <code>Q4/Q4b</code> Capacity priority &amp; A1 shift ·
+          <code>Q5</code> 500 m elevation relief &amp; elevators ·
+          <code>Q6</code> First/last-mile gap (&gt;1 km) ·
+          <code>Q7</code> Weekday feeder bus trips ·
+          <code>Q8/Q8b</code> 2024 clean seasonality &amp; OSM wheelchair audit.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 3 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 4 / 10 ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>3. Development Steps (v2 → v6), Data Sources, and Legal/Ethical Rules</h2>
+    <p>
+      We built the project in five incremental versions. Earlier iterations (<code>v2</code>, <code>v3</code>, <code>v4</code>) are archived in <code>gelisim_sureci/</code>, while the final spatial database (<code>v5_population</code>) and ring bus optimization (<code>v6_ring_analysis</code>) reside in <code>final_urun/</code>.
+    </p>
+    <table>
+      <caption>Table 3. Step-by-step evolution from <code>v2</code> to <code>v6</code></caption>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>v2 (Prototype)</th>
+          <th>v3 (Official EGO)</th>
+          <th>v4 (Timetables)</th>
+          <th>v5_population (Final)</th>
+          <th>v6_ring_analysis (Final)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Main Focus</strong></td>
+          <td>First prototype</td>
+          <td>Official EGO data</td>
+          <td>Timetables + ML</td>
+          <td>Population SDG 11.2.1 &amp; 3NF</td>
+          <td>Peak-hour ring planning</td>
+        </tr>
+        <tr>
+          <td><strong>Database</strong></td>
+          <td>7 tables</td>
+          <td>7 tables</td>
+          <td>9 tables, 2 views</td>
+          <td>12 tables, 3 views (3NF)</td>
+          <td>Uses <code>v5</code> GeoPackage + OSM</td>
+        </tr>
+        <tr>
+          <td><strong>Bus Stops</strong></td>
+          <td>651 synthetic</td>
+          <td>6,957 EGO</td>
+          <td>6,957 (CSV text)</td>
+          <td>6,957 (3NF 31,062 links)</td>
+          <td>9,325 (EGO + 2,368 OSM)</td>
+        </tr>
+        <tr>
+          <td><strong>SDG 11.2.1</strong></td>
+          <td>Area %</td>
+          <td>Area %</td>
+          <td>Area %</td>
+          <td>WorldPop 100 m (85.32%)</td>
+          <td>2 km WorldPop demand grid</td>
+        </tr>
+        <tr>
+          <td><strong>Ridership</strong></td>
+          <td>1,944 synthetic</td>
+          <td>702 (54 official)</td>
+          <td>637 (with Apr/May)</td>
+          <td>529 (Apr/May excluded)</td>
+          <td>665 peak-hour timetables</td>
+        </tr>
+        <tr>
+          <td><strong>Alerts / Checks</strong></td>
+          <td>Synthetic</td>
+          <td>260 (dated 2026)</td>
+          <td>260 (dated 2026)</td>
+          <td>260 (2024, trigger guard)</td>
+          <td><code>audit_v6.py</code> checks</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3.1 Real-Life Datasets and Licences</h3>
+    <table>
+      <caption>Table 4. Real-life datasets integrated in the project</caption>
+      <thead>
+        <tr>
+          <th style="width:26%;">Dataset</th>
+          <th style="width:18%;">Licence</th>
+          <th>How We Used It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>WorldPop 2020 (100 m)</td>
+          <td>CC BY 4.0</td>
+          <td><code>tur_ppp_2020_UNadj_constrained.tif</code> clipped to Ankara (164,727 cells in <code>population_grid</code>).</td>
+        </tr>
+        <tr>
+          <td>OpenStreetMap / Overpass</td>
+          <td>ODbL 1.0</td>
+          <td>25 districts (<code>admin_level=6</code>), 5 rail lines, 54 stations, <code>wheelchair=*</code> tags, and 2,368 extra bus stops.</td>
+        </tr>
+        <tr>
+          <td>EGO / Şeffaf Ankara (2024)</td>
+          <td>Not specified*</td>
+          <td>Sep/Oct 2024 station Excel files, 2024 monthly files (11/12 months), and 6,957 official stops (<code>bus_stops.gpkg</code>).</td>
+        </tr>
+        <tr>
+          <td>Transit TR (<code>BasicOS2025/transit-tr</code>)</td>
+          <td>Apache-2.0</td>
+          <td>665 real EGO bus timetables (<code>ego-times/*.json</code>) for peak frequency and transfer routes.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="small"><em>*No formal open licence is listed on the portal. These public service files were used strictly for academic research.</em></p>
+
+    <h3>3.2 Legal, Ethical, and Data Cleaning Rules</h3>
+    <ul>
+      <li><strong>April and May 2024 Source Anomalies:</strong> April and May 2024 EGO files contained corrupted totals from the publisher. Instead of deleting raw records, we preserved them, flagged <code>is_anomaly = TRUE</code>, and excluded them from scores (<code>2024-Q2</code> uses June only).</li>
+      <li><strong>Data Provenance &amp; Synthetic Alerts:</strong> Every <code>ridership_record</code> labels <code>data_source</code> and <code>trips_source</code>. The 260 synthetic <code>service_alert</code> rows were shifted from 2026 to 2024, marked <code>is_synthetic = TRUE</code>, and kept separate from the main capacity score.</li>
+      <li><strong>Privacy (KVKK No. 6698) and Accessibility (Law No. 5378):</strong> Zero personal Ankarakart IDs or individual trip trajectories are stored; only aggregated station and mode totals are processed. Accessibility is audited via <code>has_elevator</code>, <code>has_tactile_paving</code>, <code>osm_wheelchair</code>, and 500 m elevation relief.</li>
+      <li><strong>CRS and Software Stack:</strong> All spatial layers use <strong>EPSG:32636 (WGS 84 / UTM Zone 36N)</strong> with GiST indexes in PostgreSQL 15.14 + PostGIS 3.5.3, paired with Python (<code>geopandas</code>, <code>rasterio</code>, <code>psycopg2</code>, <code>scikit-learn</code>, <code>matplotlib</code>, <code>folium</code>).</li>
+    </ul>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 4 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 5 / 10 ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>4. Spatial Database Design (ankara_rail_v5 — 3NF PostGIS)</h2>
+    <p>
+      In <code>v4</code>, bus lines serving each stop were stored in a single comma-separated text column (<code>bus_lines</code>), violating First Normal Form (1NF). In <code>v5_population</code>, we normalized the schema to <strong>Third Normal Form (3NF)</strong> by introducing <code>bus_route</code> (520 routes) and the junction table <code>stop_route</code> (31,062 links). Route counts per stop are now derived dynamically through the view <code>v_bus_stop_route_count</code>.
+    </p>
+
+    <div class="two-col">
+      <table class="compact">
+        <caption>Table 5a. Reference and spatial tables</caption>
+        <thead>
+          <tr><th>Table</th><th class="num">Rows</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>district</code></td><td class="num">25</td><td>Ankara district boundaries</td></tr>
+          <tr><td><code>rail_line</code></td><td class="num">5</td><td>M1, M2, M3, M4, A1 lines</td></tr>
+          <tr><td><code>rail_station</code></td><td class="num">54</td><td>Urban rail stations</td></tr>
+          <tr><td><code>population_grid</code></td><td class="num">164,727</td><td>WorldPop 100 m cells</td></tr>
+          <tr><td><code>bus_stop</code></td><td class="num">6,957</td><td>Official EGO bus stops</td></tr>
+          <tr><td><code>bus_route</code> / <code>stop_route</code></td><td class="num">520 / 31,062</td><td>3NF routes and links</td></tr>
+        </tbody>
+      </table>
+      <table class="compact">
+        <caption>Table 5b. Operational and analysis tables</caption>
+        <thead>
+          <tr><th>Table</th><th class="num">Rows</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>transit_schedule</code></td><td class="num">665</td><td>EGO timetable summaries</td></tr>
+          <tr><td><code>ridership_record</code></td><td class="num">529</td><td>54 official + 475 clean scaled</td></tr>
+          <tr><td><code>capacity_priority</code></td><td class="num">432</td><td>8 periods × 54 stations</td></tr>
+          <tr><td><code>service_alert</code></td><td class="num">260</td><td>2024 synthetic, trigger guard</td></tr>
+          <tr><td><code>monthly_mode_ridership</code></td><td class="num">214</td><td>2024 monthly mode totals</td></tr>
+          <tr><td><em>3 Derived Views</em></td><td class="num">—</td><td>Route count, freq., seasonality</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      <strong>Row-Count Justification:</strong> All <strong>9</strong> data, transactional, and junction tables exceed <strong>200 rows</strong>. Only the 3 real-world reference tables — <code>district</code> (25), <code>rail_line</code> (5), and <code>rail_station</code> (54) — contain fewer than 200 rows because they represent Ankara's exact administrative and rail entities without artificial padding.
+    </p>
+
+    <div class="fig-wrap">
+      <img src="../v5_population/diagrams/er_diagram.png" alt="ER Diagram" style="max-height: 102mm;" />
+      <div class="fig-cap">Figure 1. Entity-Relationship (ER) diagram of <code>ankara_rail_v5</code> (12 tables, 3 views, EPSG:32636).</div>
+    </div>
+
+    <h3>4.1 Triggers and Standalone QGIS Export</h3>
+    <ul>
+      <li><strong>Auto Spatial Updates:</strong> <code>trg_station_enrich</code> assigns each station's district via <code>ST_Within</code>. <code>trg_bus_stop_enrich</code> computes each stop's district, nearest rail station, and distance (<code>dist_to_station_m</code>) using the PostGIS KNN operator (<code>&lt;-&gt;</code>).</li>
+      <li><strong>Status Guard Trigger:</strong> <code>trg_alert_status_guard()</code> enforces valid state transitions in <code>service_alert</code> (<code>detected → validated → scheduled → in_action → resolved → closed</code>) and rejects invalid jumps (verified by <code>test_alert_trigger.sql</code>).</li>
+      <li><strong>QGIS GeoPackage:</strong> <code>03_export_gpkg_v5.py</code> exports 7 spatial layers and 7 attribute tables (14 total) into <code>ankara_rail_v5.gpkg</code> so any user can inspect the full database in QGIS 3.x without PostgreSQL.</li>
+    </ul>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 5 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 6 / 10 (NEW: 3 ADDITIONAL UML DIAGRAMS) ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>5. Additional System Design Diagrams (UML)</h2>
+    <p>
+      To support the relational ER model (Figure 1), we designed three UML diagrams capturing system functionality, operational object lifecycles, and time-ordered interactions. Source files (<code>.puml</code> / <code>.mmd</code> / <code>.svg</code> / <code>.png</code>) are stored in <code>final_urun/v5_population/diagrams/</code>.
+    </p>
+
+    <div class="two-col" style="align-items: start; margin-top: 6px;">
+      <div class="fig-wrap" style="margin:0;">
+        <img src="../v5_population/diagrams/use_case_diagram.png" alt="Use-Case Diagram" style="max-height: 92mm;" />
+        <div class="fig-cap">Figure 2. <strong>Use-Case Diagram:</strong> Links all 5 actors (Commuter, Operations Officer, Transit Planner, GIS Analyst, System Admin) to spatial queries, alert workflows, and ETL tasks.</div>
+      </div>
+      <div class="fig-wrap" style="margin:0;">
+        <img src="../v5_population/diagrams/state_machine_diagram.png" alt="State-Machine Diagram" style="max-height: 92mm;" />
+        <div class="fig-cap">Figure 3. <strong>State-Machine Diagram:</strong> Models the <code>service_alert</code> lifecycle enforced in PostgreSQL by <code>trg_alert_status_guard()</code> (<code>detected → validated → scheduled → in_action → resolved → closed</code>).</div>
+      </div>
+    </div>
+
+    <div class="fig-wrap" style="margin-top: 10px;">
+      <img src="../v5_population/diagrams/sequence_diagram.png" alt="Sequence Diagram" style="max-height: 92mm;" />
+      <div class="fig-cap">Figure 4. <strong>Sequence Diagram:</strong> End-to-end workflow from GIS Analyst ETL execution (<code>02_load_and_generate_v5.py</code>) through PostGIS spatial enrichment, SDG 11.2.1 &amp; capacity queries (<code>Q1–Q4</code>), K-Means add-on, and Transit Planner outputs.</div>
+    </div>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 6 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 7 / 10 ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>6. Population-Based SDG 11.2.1 Analysis and Mamak Result (v5)</h2>
+    <p>
+      In <code>v2</code>–<code>v4</code>, we measured coverage by land area, which distorted results in districts with large unpopulated land. For example, Keçiören showed 8.06% rail coverage by area, but <strong>35.52%</strong> by population; Yenimahalle showed 13.66% by area, but <strong>34.50%</strong> by population. In <code>v5_population</code>, we applied <code>ST_DWithin</code> across 164,727 WorldPop cells to unite 500 m bus buffers and 1,000 m rail buffers.
+    </p>
+    <p>
+      Across Ankara (<code>Q1b</code>), <strong>85.32% of people (5,295,517 / 6,206,673)</strong> are covered under SDG 11.2.1. Bus stops alone cover <strong>85.12% (5,283,303)</strong>, and rail stations alone cover <strong>14.94% (927,525)</strong>. Rail adds <strong>+0.20%</strong> new coverage beyond buses.
+    </p>
+
+    <div class="fig-wrap">
+      <img src="../v5_population/figures/fig1_sdg_catchment_map.png" alt="SDG 11.2.1 Catchment Map" style="max-height: 78mm;" />
+      <div class="fig-cap">Figure 5. UN SDG 11.2.1 1,000 m rail buffer map, 25-district overview, and Mamak result (EPSG:32636).</div>
+    </div>
+
+    <table class="compact">
+      <caption>Table 6. Population-based SDG 11.2.1 coverage in main urban districts (<code>queries_v5_output.txt</code> — Q1)</caption>
+      <thead>
+        <tr>
+          <th>District</th>
+          <th class="num">OSM/TÜİK Pop.</th>
+          <th class="num">WorldPop 2020</th>
+          <th class="num">Rail St.</th>
+          <th class="num">Bus 500 m</th>
+          <th class="num">Rail 1,000 m</th>
+          <th class="num">Combined (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Keçiören</td><td class="num">923,404</td><td class="num">853,133</td><td class="num">6</td><td class="num">96.94%</td><td class="num">35.52%</td><td class="num"><strong>96.96%</strong></td></tr>
+        <tr><td>Altındağ</td><td class="num">412,267</td><td class="num">471,761</td><td class="num">5</td><td class="num">96.84%</td><td class="num">17.04%</td><td class="num"><strong>96.84%</strong></td></tr>
+        <tr><td>Çankaya</td><td class="num">937,546</td><td class="num">701,982</td><td class="num">24</td><td class="num">94.50%</td><td class="num">27.92%</td><td class="num"><strong>95.63%</strong></td></tr>
+        <tr><td><strong>Mamak</strong></td><td class="num">682,279</td><td class="num">913,836</td><td class="num"><strong>0</strong></td><td class="num"><strong>95.39%</strong></td><td class="num"><strong>1.56%</strong></td><td class="num"><strong>95.39%</strong></td></tr>
+        <tr><td>Pursaklar</td><td class="num">161,926</td><td class="num">228,563</td><td class="num">0</td><td class="num">95.33%</td><td class="num">0.00%</td><td class="num"><strong>95.33%</strong></td></tr>
+        <tr><td>Yenimahalle</td><td class="num">701,638</td><td class="num">455,579</td><td class="num">12</td><td class="num">94.03%</td><td class="num">34.50%</td><td class="num"><strong>94.47%</strong></td></tr>
+        <tr><td>Etimesgut</td><td class="num">617,229</td><td class="num">1,020,871</td><td class="num">3</td><td class="num">94.24%</td><td class="num">4.16%</td><td class="num"><strong>94.35%</strong></td></tr>
+        <tr><td>Sincan</td><td class="num">571,889</td><td class="num">891,029</td><td class="num">4</td><td class="num">70.20%</td><td class="num">15.06%</td><td class="num"><strong>70.32%</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.1 Mamak Result and WorldPop Sanity Check (Q1c)</h3>
+    <p>
+      Our old area method showed only 0.31% rail coverage in Mamak. The population method clarifies the picture: Mamak has <strong>0 rail stations</strong> and only <strong>1.56%</strong> rail coverage (14,282 people), but <strong>95.39%</strong> of its people (871,687) live within 500 m of a bus stop. Out of 854 bus stops in Mamak (<code>Q6</code>), 840 (98.4%) are over 1,000 m from any rail station (average: 6,600 m). Thus Mamak needs rail access and direct feeder buses rather than more local stops.
+    </p>
+    <p>
+      Comparing WorldPop 2020 with official OSM/TÜİK district counts (<code>Q1c</code>) shows WorldPop is <strong>+6.95%</strong> higher province-wide (6.21M vs 5.80M). Larger district-level gaps — e.g., Akyurt (<code>+101.49%</code>), Evren (<code>-89.73%</code>), Etimesgut (<code>+65.40%</code>), and Yenimahalle (<code>-35.07%</code>) — arise because WorldPop disaggregates population via building footprints without constraining to official ADNKS district totals.
+    </p>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 7 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 8 / 10 ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>7. Capacity Priority, Slope, and 2024 Monthly Trends</h2>
+    <p>
+      For daily ridership by line (<code>Q3</code>), <strong>M1</strong> is the busiest with 197,115 passengers/day (12 stations, 28.59 km), followed by <strong>M2</strong> (108,354, 11 stations), <strong>A1</strong> (98,386, 11 stations), <strong>M3</strong> (69,683, 11 stations), and <strong>M4</strong> (38,213, 9 stations). In the <code>2024-BASE</code> ranking (<code>Q4</code>), <strong>15 Temmuz Kızılay Millî İrade (M1)</strong> is the only <em>CRITICAL</em> station (<code>72.00</code>), followed by <strong>Sıhhiye (M1)</strong> (<code>35.26</code>), <strong>Kızılay (A1)</strong> (<code>31.74</code>), <strong>Söğütözü (M2)</strong> (<code>31.16</code>), and <strong>Millî Kütüphane (M2)</strong> (<code>30.77</code>).
+    </p>
+
+    <h3>7.1 Weight Sensitivity (±10) and A1 Note</h3>
+    <ul>
+      <li><strong>A1 Rank Change (Q4b):</strong> Between <code>v3</code> and <code>v4</code>, Kızılay A1 rose 14 places and Dikimevi A1 rose 16 places. This was not a real service change; we filled missing <code>A1</code> trip counts with <code>EGO_TIMETABLE_PROXY</code> (366.9 trips/day).</li>
+      <li><strong>Weight Test (<code>06_weight_sensitivity.py</code>):</strong> Varying the assumed weights (<code>45/25/15</code> for Demand / Pax-per-Trip / Feeder Gap) by ±10 points showed that <em>Demand −10</em>, <em>Demand +10</em>, and <em>PPT +10</em> preserved <strong>10/10</strong> of the Top 10 stations, <em>PPT −10</em> and <em>Gap −10</em> preserved <strong>9/10</strong>, and <strong>Gap +10 preserved 7/10</strong>.</li>
+      <li><strong>Busiest Bus Hubs (Q7):</strong> The highest weekday bus trips within 500 m of a rail station occur at Ulus M1 (16,101), Kızılay (12,903), Sıhhiye (12,143), and Dışkapı M4 (11,889).</li>
+    </ul>
+
+    <h3>7.2 Slope, Accessibility, and K-Means Test</h3>
+    <p>
+      Using EGO bus stop elevations within 500 m of each station (<code>Q5</code>), the steepest zones are around <strong>Dutluk M4 (57.0 m)</strong>, <strong>Demetevler M1 (56.0 m)</strong>, and <strong>Kuyubaşı M4 (50.0 m)</strong>. Kuyubaşı M4 is critical under Law No. 5378 because it combines a 50 m vertical relief with no elevator (<code>has_elevator = false</code>). Across all 54 stations (<code>Q8b</code>), OSM <code>wheelchair=*</code> tags are 38 <code>unknown</code>, 13 <code>yes</code>, 2 <code>limited</code>, and 1 <code>no</code>.
+    </p>
+    <p>
+      As an exploratory add-on, we tested K-Means clustering (<code>k=4</code>). Because the Silhouette score was low (<code>0.302</code>), it was not used in main rankings; it simply illustrates 4 groups: Mega Transfer Hub (1), High-Frequency Feeder Hub (4), Steep-Terrain Feeder (19), and Standard/Suburban (30).
+    </p>
+
+    <div class="two-col" style="margin: 12px 0;">
+      <div class="fig-wrap" style="margin:0;">
+        <img src="../v5_population/figures/fig3_elevation_relief.png" alt="Elevation Relief" style="max-height: 78mm;" />
+        <div class="fig-cap">Figure 6. Height change within 500 m of stations and elevator status (Q5).</div>
+      </div>
+      <div class="fig-wrap" style="margin:0;">
+        <img src="../v5_population/figures/fig5_2024_seasonality.png" alt="2024 Clean Seasonality" style="max-height: 78mm;" />
+        <div class="fig-cap">Figure 7. 2024 clean monthly ridership and rail share (Apr/May removed; 29.5%–32.2%).</div>
+      </div>
+    </div>
+
+    <div class="note-box" style="margin-top:10px;">
+      <strong>2024 Monthly Result (Q8):</strong> After excluding April and May 2024 source anomalies (October 2024 is absent on the portal), the 9 clean months show a steady rail share (Metro + Ankaray) between <strong>29.5% (February)</strong> and <strong>32.2% (June)</strong>.
+    </div>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 8 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 9 / 10 ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>8. Peak-Hour Ring Bus Planning (v6_ring_analysis)</h2>
+    <p>
+      To turn <code>v5_population</code> findings into actionable feeder proposals, we built <code>v6_ring_analysis</code>. First, we merged <strong>2,368 OSM bus stops</strong> with the 6,957 official EGO stops to obtain <strong>9,325 stops total</strong> (<code>merged_bus_stops_v6.gpkg</code>, <code>EPSG:32636</code>, zero null geometries, zero duplicates). Next, we parsed 665 EGO timetables to count weekday morning peak (07:00–09:00) and evening peak (17:00–19:00) trips (<code>ego_peak_headways.csv</code>).
+    </p>
+    <p>
+      We partitioned urban Ankara into a <strong>2,000 m × 2,000 m grid</strong> and scored each cell by WorldPop population, distance to rail, stop count, and peak bus shortage, yielding the <strong>Top 20 ring bus corridors</strong>. Estimated travel time and vehicle counts assume a <code>1.30</code> road-detour factor, <code>22 km/h</code> commercial speed, and <code>5 min</code> terminal layover at each end.
+    </p>
+
+    <table class="compact">
+      <caption>Table 7. Top 10 priority peak-hour ring bus corridors (<code>ring_candidates_top20_v6_osm.csv</code>)</caption>
+      <thead>
+        <tr>
+          <th class="num">Rank</th>
+          <th>Proposed Ring Corridor</th>
+          <th>District</th>
+          <th class="num">Score</th>
+          <th class="num">WorldPop</th>
+          <th class="num">Stops (+OSM)</th>
+          <th class="num">07–09 Trips</th>
+          <th class="num">Est. Road</th>
+          <th class="num">Headway / Veh.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Ahi Mesut Mh. → Eryaman 1-2 (M3)</td><td>Etimesgut</td><td class="num"><strong>86.7</strong></td><td class="num">196,688</td><td class="num">64 (+2)</td><td class="num">4.9</td><td class="num">6.08 km</td><td class="num">15 min · 3</td></tr>
+        <tr><td class="num">2</td><td>Atakent Mh. → Devlet Mahallesi (M3)</td><td>Etimesgut</td><td class="num"><strong>83.4</strong></td><td class="num">200,656</td><td class="num">44 (+3)</td><td class="num">9.6</td><td class="num">4.05 km</td><td class="num">15 min · 3</td></tr>
+        <tr><td class="num">3</td><td>Mareşal Çakmak Mh. → Harikalar Diyarı (M3)</td><td>Sincan</td><td class="num"><strong>81.3</strong></td><td class="num">152,565</td><td class="num">80 (+1)</td><td class="num">15.5</td><td class="num">3.74 km</td><td class="num">15 min · 3</td></tr>
+        <tr><td class="num">4</td><td>Ayyıldız Mh. → Devlet Mahallesi (M3)</td><td>Etimesgut</td><td class="num">79.2</td><td class="num">174,087</td><td class="num">30 (+0)</td><td class="num">10.4</td><td class="num">6.19 km</td><td class="num">15 min · 3</td></tr>
+        <tr><td class="num">5</td><td>Malazgirt Mh. → GOP (M3)</td><td>Sincan</td><td class="num">72.5</td><td class="num">118,074</td><td class="num">46 (+0)</td><td class="num">12.0</td><td class="num">4.46 km</td><td class="num">15 min · 3</td></tr>
+        <tr><td class="num">6</td><td>Üreğil Mh. → Dikimevi (A1)</td><td>Mamak</td><td class="num">72.5</td><td class="num">106,781</td><td class="num">82 (+16)</td><td class="num">19.4</td><td class="num">7.22 km</td><td class="num">15 min · 4</td></tr>
+        <tr><td class="num">7</td><td>Şahintepe Mh. → Dikimevi (A1)</td><td>Mamak</td><td class="num">71.0</td><td class="num">104,011</td><td class="num">95 (+19)</td><td class="num">21.8</td><td class="num">4.77 km</td><td class="num">15 min · 3</td></tr>
+        <tr><td class="num">8</td><td>Esertepe Mh. → Şehitler (M4)</td><td>Keçiören</td><td class="num">68.5</td><td class="num">122,973</td><td class="num">51 (+12)</td><td class="num">13.4</td><td class="num">2.18 km</td><td class="num">15 min · 2</td></tr>
+        <tr><td class="num">9</td><td>Altıağaç Mh. → Dikimevi (A1)</td><td>Mamak</td><td class="num">68.3</td><td class="num">98,175</td><td class="num">70 (+20)</td><td class="num">16.4</td><td class="num">4.31 km</td><td class="num">15 min · 3</td></tr>
+        <tr><td class="num">10</td><td>Atapark Mh. → Şehitler (M4)</td><td>Keçiören</td><td class="num">67.4</td><td class="num">73,983</td><td class="num">99 (+51)</td><td class="num">10.2</td><td class="num">2.84 km</td><td class="num">15 min · 2</td></tr>
+      </tbody>
+    </table>
+
+    <div class="fig-wrap">
+      <img src="../v6_ring_analysis/ring_candidates_summary_v6_osm.png" alt="v6 Ring Summary Chart" style="max-height: 78mm;" />
+      <div class="fig-cap">Figure 8. Proposed ring bus corridors (Top 12 shown in bar chart; all grid cells in scatter plot).</div>
+    </div>
+
+    <p>
+      <strong>Main Pattern:</strong> All Top 5 corridors lie in the <strong>western M3 corridor (Etimesgut and Sincan)</strong>, where population is dense yet morning peak bus supply is low (4.9–15.5 trips). Furthermore, <strong>7 of the Top 20 corridors connect Mamak to Dikimevi (A1)</strong>, reinforcing our <code>v5</code> finding that Mamak relies heavily on long bus feeders to reach rail.
+    </p>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 9 / 10</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 10 / 10 ================= -->
+<section class="page">
+  <div class="page-body">
+    <h2>9. Web Tools, Quality Checks, Limits, and Conclusion</h2>
+
+    <h3>9.1 Web Page, Map, and Transfer Planner (No Server Needed)</h3>
+    <ul>
+      <li><strong>Main Web Page (<code>index.html</code>):</strong> Resides in the repository root and opens directly in any browser or GitHub Pages. It presents SDG 11.2.1 KPIs, interactive charts, the Mamak result, 6 figures, 4 SVG diagrams, and the v6 corridor table.</li>
+      <li><strong>Interactive Map (<code>final_urun/v6_ring_analysis/ring_analysis_map_v6_osm.html</code>):</strong> Visualizes all 9,325 bus stops, 54 rail stations, and the Top 20 ring corridors with popups and layer controls.</li>
+      <li><strong>Transfer &amp; Ring Planner — Demo (<code>final_urun/v6_ring_analysis/app/index.html</code>):</strong> Uses 665 EGO timetables (<code>transit_data.js</code>) to find direct and 1-transfer routes. Users can compare <strong>"Existing Network (Without Ring)"</strong> and <strong>"With Proposed Buffer Rings"</strong> side by side, with wait-time labels (<em>Risky / Ideal / Comfortable</em>).</li>
+    </ul>
+
+    <h3>9.2 Quality Checks and Fixes (<code>audit_v6.py</code>)</h3>
+    <table>
+      <caption>Table 8. Issues identified and resolved during final verification</caption>
+      <thead>
+        <tr>
+          <th style="width:26%;">Check Area</th>
+          <th style="width:37%;">Problem Found</th>
+          <th style="width:37%;">Fix and Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ring Origin Coordinates</td>
+          <td><code>R-05</code> (8.86 km) and <code>R-11</code> (6.24 km) matched stops from other districts with identical names.</td>
+          <td>Added a district filter in <code>build_transfer_data.py</code>. <code>R-05</code> became 3.37 km and <code>R-11</code> became 2.99 km.</td>
+        </tr>
+        <tr>
+          <td>Simulator Demo Routes</td>
+          <td>"Ahi Mesut" was absent from stop names, and searching "ulus" picked <code>KURTULUŞ</code>.</td>
+          <td>Added word-start search and verified stop pairs (<code>#50079→#11669</code>, <code>#50596→#30023</code>, <code>#31067→#11622</code>).</td>
+        </tr>
+        <tr>
+          <td>Basemaps &amp; Repo Layout</td>
+          <td>OSM tiles returned 403 on <code>file://</code>, CARTO required an API key, and folders were mixed.</td>
+          <td>Switched to Esri World Street Map (HTTP 200) and organized into <code>final_urun/</code> and <code>gelisim_sureci/</code> (0 broken links).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>9.3 Limitations of the Study</h3>
+    <ul>
+      <li><strong>Euclidean Buffers and Missing Disaggregation:</strong> 500 m and 1,000 m straight-line buffers do not capture street-network detours or walking gradients. WorldPop 2020 lacks age, sex, and disability disaggregation, and 2,735 of 10,835 timetable stops in <code>transit_data.js</code> lack coordinates.</li>
+      <li><strong>Proxy and Synthetic Data:</strong> The 260 synthetic <code>service_alert</code> rows, <code>A1</code> timetable proxy trips, 475 scaled station records, and low-silhouette K-Means clusters (<code>0.302</code>) are for exploratory analysis and testing only; they cannot replace verified official counts in capital investment decisions.</li>
+    </ul>
+
+    <h3>9.4 Conclusion</h3>
+    <p>
+      This project demonstrates how open-source GIS tools and public transit datasets can support evidence-based urban transport planning in Ankara. In the <strong>short term</strong>, launching 15-minute peak-hour ring buses in western M3 (Ahi Mesut, Atakent, Mareşal Çakmak) and Mamak → Dikimevi can significantly ease peak-hour access, while retrofitting elevators at steep stations like Kuyubaşı (M4) addresses Law No. 5378 barriers. In the <strong>long term</strong>, extending high-capacity rail into Mamak (over 913,000 WorldPop residents, 0 stations) remains a top infrastructure priority.
+    </p>
+
+    <h3>9.5 References</h3>
+    <p class="small" style="line-height:1.38;">
+      1. Brussel, M., Zuidgeest, M., Pfeffer, K., &amp; van Maarseveen, M. (2019). Access or Accessibility? A Critique of the Urban Transport SDG Indicator. <em>ISPRS International Journal of Geo-Information</em>, 8(2), 67. https://doi.org/10.3390/ijgi8020067<br/>
+      2. WorldPop (2020). <em>Turkey 100m Constrained UN-adjusted Population Count</em> (CC BY 4.0). https://www.worldpop.org/<br/>
+      3. OpenStreetMap Contributors (2024–2026). <em>Ankara Administrative Boundaries, Rail Network, and Bus Stops</em> (ODbL 1.0).<br/>
+      4. EGO General Directorate / Şeffaf Ankara (2024). <em>Monthly Public Transport Ridership, Rail Station Counts, and Stop/Timetable Records.</em><br/>
+      5. BasicOS2025. <em>Transit TR — Open-Source Public Transport Catalog and Ankara EGO Timetables</em> (Apache-2.0). https://github.com/BasicOS2025/transit-tr
+    </p>
+  </div>
+  <div class="page-footer">
+    <span>Hacettepe University · Geomatics Engineering · GMT 352 Final Report</span>
+    <span>Page 10 / 10</span>
+  </div>
+</section>
+
+</body>
+</html>

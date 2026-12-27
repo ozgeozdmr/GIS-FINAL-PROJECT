@@ -3,7 +3,7 @@
 
 **Course:** Hacettepe University · GMT 352 – Geographical Information Systems, Final Project
 **DBMS:** PostgreSQL 15.14 + PostGIS 3.5.3 (`ankara_rail_v5`) · **CRS:** EPSG:32636 (WGS 84 / UTM 36N)
-**Standalone QGIS Package:** `data/ankara_rail_v5.gpkg` (7 spatial layers + 5 attribute tables)
+**Standalone QGIS Package:** `data/ankara_rail_v5.gpkg` (7 spatial layers + 7 attribute tables)
 **Reference Paper (Scopus Q1):** Brussel, M., Zuidgeest, M., Pfeffer, K., & van Maarseveen, M. (2019). *Access or Accessibility? A Critique of the Urban Transport SDG Indicator.* **ISPRS International Journal of Geo-Information**, 8(2), 67. https://doi.org/10.3390/ijgi8020067
 
 ---
@@ -16,7 +16,7 @@ Ankara's urban rail network (Metro **M1–M4** and Ankaray **A1** — 54 station
 - **UN SDG Target 11.2 / Indicator 11.2.1** (*Proportion of population that has convenient access to public transport*): UN-Habitat defines convenient access as **500 m** (bus) and **1,000 m** (metro/rail). In `v5`, coverage is measured as the **population** inside the **union of 500 m bus stop buffers and 1,000 m rail station buffers** using **WorldPop 2020 Constrained 100 m** (`tur_ppp_2020_UNadj_constrained.tif`, **CC BY 4.0**), replacing v4's area-% proxy.
 - **Mamak Revised Claim (v5 Phase 1):** Mamak has **0 rail stations** inside its boundary and **0** rail pax recorded in Mamak, with only **14,282 / 913,836 (1.56%)** of its WorldPop residents within 1,000 m of a rail station (spillover from adjacent Çankaya stations **Dikimevi** and **Kurtuluş**). However, **871,687 / 913,836 (95.39%)** live within **500 m of a real EGO bus stop**. Thus Mamak is **not** underserved in basic stop-based SDG 11.2.1 access — it specifically lacks **high-capacity rail** access.
 - **SDG 11.2.1 Methodological Limits:** (1) **Euclidean distance** buffers (500 m / 1,000 m) ignore street network connectivity, barriers, and slope; (2) **no sex, age, or disability disaggregation** is available in WorldPop total counts (required by the official SDG 11.2.1 metadata).
-- **How v4 Contributes:** Combines PostGIS buffers (`ST_Buffer`, `ST_Intersection`, `ST_DWithin`) and KNN (`<->`) with **real EGO scheduled trips** (`transit_schedule`), **2024 monthly mode-level seasonality** (`monthly_mode_ridership`), **OSM rail line geometries**, **elevation relief**, and **K-Means (k=4) station clustering**.
+- **How v5 Contributes:** Combines PostGIS buffers (`ST_Buffer`, `ST_Intersection`, `ST_DWithin`) and KNN (`<->`) with **WorldPop 2020 100 m population coverage**, **real EGO scheduled trips** (`transit_schedule`), **2024 monthly mode-level seasonality** (`monthly_mode_ridership`, Apr/May excluded), **OSM rail line geometries**, **elevation relief**, and an exploratory **K-Means (k=4) station clustering** add-on.
 
 ### Scopus Paper Alignment — Brussel et al. (2019)
 Brussel et al. (2019, *ISPRS IJGI* 8(2), 67) criticise SDG 11.2.1 for measuring physical proximity ("access to infrastructure") rather than **effective accessibility to activities** (jobs, services, opportunities).
@@ -82,9 +82,9 @@ Brussel et al. (2019, *ISPRS IJGI* 8(2), 67) criticise SDG 11.2.1 for measuring 
 
 ---
 
-## 5. Key Verified Results (`sql/queries_v4_output.txt`)
+## 5. Key Verified Results (`sql/queries_v5_output.txt`)
 
-- **Q1 — SDG 11.2.1 Catchment (1,000 m):** Yenimahalle **13.66%** (31.78 km², 12 st.), Keçiören **8.06%** (6 st.), Çankaya **7.04%** (24 st., 288,133 pax/day). **Mamak** (682,279 pop.): **0 stations**, **0 pax**, **1.08 km² (0.31%)** spillover.
+- **Q1 / Q1b — SDG 11.2.1 Population Coverage (WorldPop 2020 100 m, bus 500 m ∪ rail 1,000 m):** **Ankara Province total: 85.32%** (5,295,517 / 6,206,673; bus-only **85.12%**, rail-only **14.94%**). Top urban districts: **Keçiören 96.96%** (rail **35.52%**, 6 st.), **Altındağ 96.84%** (rail **17.04%**, 5 st.), **Çankaya 95.63%** (rail **27.92%**, 24 st.), **Yenimahalle 94.47%** (rail **34.50%**, 12 st.). **Mamak** (WorldPop 913,836; OSM/TÜİK 682,279): **0 stations**, **1.56%** rail-buffer spillover (14,282), but **95.39%** bus coverage (871,687). *(District sanity check `Q1c`: province total +6.95% vs. OSM/TÜİK; largest district gaps are Akyurt +101.49%, Evren −89.73%, Etimesgut +65.40%, Yenimahalle −35.07%.)*
 - **Q3 — Rail Lines & OSM Track Length:** `M1` 197,115 pax (28.59 km OSM mapped), `M2` 108,354 (34.08 km), **`A1` 98,386 (17.18 km, 366.9 proxy trips/day, 24.4 avg pax/trip)**, `M3` 69,683 (31.37 km), `M4` 38,213 (25.32 km). *(OSM lengths reflect double-track route relations.)*
 - **Q4 / Q4b — A1 Rank Shift from Filling Missing Trips (NOT service recovery):**
   - EGO per-station trips vary **70–446/day** within single lines (`M1`: 160–416, `M2`: 100–368, `M3`: 128–446, `M4`: 70–269); `A1` lacks official per-station trips and uses `A1-D + A1-G` (**366.9/day**) as a timetable proxy. Therefore `pax_per_trip` is **not** assumed comparable across stations/lines — `Q4` reports rankings **with** (`2024-BASE`) and **without** (`2024-BASE-NO-PPT`) `pax_per_trip`.
@@ -95,7 +95,6 @@ Brussel et al. (2019, *ISPRS IJGI* 8(2), 67) criticise SDG 11.2.1 for measuring 
 - **Q5 — Elevation Relief (500 m):** **Dutluk (M4)** 57.0 m, **Demetevler (M1)** 56.0 m, **Kuyubaşı (M4)** **50.0 m** (`has_elevator = f`).
 - **Q6 — First/Last-Mile Gap (> 1,000 m):** **Mamak** 840/854 (**98.4%**, avg **6,600 m**); **Çankaya** 1,077/1,437 (74.9%); **Etimesgut** 609/720 (84.6%); outer districts 100%.
 - **Q7 — Frequency-Aware Feeder Access (500 m):** **Ulus (M1)** 16,101 weekday trips (557 matched routes); **Kızılay (M1/A1)** 12,903; **Sıhhiye (M1)** 12,143; **Dışkapı (M4)** 11,889.
-- **Q8 — 2024 Mode Totals & Shares (11/12 official files):** Rail share (Metro + Ankaray) averages **~30–32%** in normal months (e.g. Mar 30.3%, Sep 31.5%, Nov 31.9%, Dec 31.6%).
 - **Q8b — OSM `wheelchair=*` Audit:** `unknown`: **38**, `yes`: **13**, `limited`: **2**, `no`: **1**.
 - **Minor Add-on — K-Means (`k=4`, `seed=352`, weak Silhouette = `0.302`):** Treated strictly as an exploratory add-on due to weak cluster separation; not used for SDG 11.2.1 or capacity prioritization rankings.
   - *Cluster 1 — Mega Transfer Hub* (`n=1`): Kızılay M1 (55,353 pax, score 72.0).
@@ -109,24 +108,27 @@ Brussel et al. (2019, *ISPRS IJGI* 8(2), 67) criticise SDG 11.2.1 for measuring 
 1. **Point-based elevation relief ≠ DEM slope:** `elev_relief_m` (`max − min` of EGO bus stops within 500 m) captures vertical range, not continuous walking-path gradient.
 2. **`A1` timetable proxy:** `A1` `avg_daily_trips` (`366.9/day`) is derived from `A1-D` (197/164/137) + `A1-G` (197/162/135) published timetables (`EGO_TIMETABLE_PROXY`), not observed Oct/Sep 2024 actual runs.
 3. **2024 monthly mode-level files (11/12 & anomalies):** `2024 EKİM AYI EGO TOPLU TAŞIMA YOLCU VERİLERİ.xlsx` was absent locally (11/12 loaded; Sep/Nov midpoint used only as Metro's scaling denominator). Raw source files for **April 2024** (`705,682` total pax) and **May 2024** (lower rail values vs. normal months) are preserved unmodified and flagged as publisher-file anomalies.
-4. **Scaled monthly station series:** Only the 54 baseline rows are directly measured station counts (`EGO_OFFICIAL`); the other 583 rows scale station demand uniformly by mode-level seasonality (`EGO_SCALED_SEASONAL`).
+4. **Scaled monthly station series:** Only the 54 baseline rows are directly measured station counts (`EGO_OFFICIAL`); the other **475** rows scale station demand uniformly by mode-level seasonality (`EGO_SCALED_SEASONAL`, Apr/May 2024 excluded).
 5. **No live GPS / travel speeds:** Accessibility relies on Euclidean/buffer distances and scheduled frequencies, not live vehicle speeds or delay telemetry.
 
 ---
 
-## 7. Evolution: v2 → v3 → v4
+## 7. Evolution: v2 → v3 → v4 → v5
 
-| Metric / Feature | `v2_prototype_synthetic` | `v3_official_ego` | `v4_frequency_ml` |
-|---|---|---|---|
-| Tables | 7 | 7 | **9 (+2 views)** |
-| `bus_stop` | 651 synthetic/urban | 6,957 real EGO | **6,957 real EGO (UTF-8 repaired)** |
-| `transit_schedule` | — | — | **665 real EGO timetables (`Q7`)** |
-| `monthly_mode_ridership` | — | — | **214 rows (11/12 2024 EGO files)** |
-| `ridership_record` | 1,944 synthetic | 702 (54 off. + 648 sim.) | **637 (54 off. + 583 seasonal)** |
-| `A1` Ankaray `avg_daily_trips` | Synthetic | `NULL` (penalized in `Q4`) | **366.9/day (`EGO_TIMETABLE_PROXY`)** |
-| Rail line geometries | None | None | **OSM route geometries (`M1–M4`, `A1`)** |
-| Mamak > 1,000 m gap (`Q6`) | 66.7% (avg 1,129 m) | 98.4% (avg 6,600 m) | **98.4% (avg 6,600 m)** |
-| AI/ML & Figures | — | — | **K-Means (k=4, sil. 0.302) + 5×300 DPI** |
+| Metric / Feature | `v2_prototype_synthetic` | `v3_official_ego` | `v4_frequency_ml` | `v5_population` |
+|---|---|---|---|---|
+| Tables | 7 | 7 | 9 (+2 views) | **12 (+3 views)** |
+| SDG 11.2.1 Metric | Area % | Area % | Area % | **WorldPop 2020 100 m pop % (bus 500 m ∪ rail 1,000 m)** |
+| `bus_stop` / routes | 651 synthetic/urban | 6,957 real EGO | 6,957 real EGO (CSV `bus_lines`) | **6,957 real EGO + 3NF `bus_route` (520) & `stop_route` (31,062)** |
+| `transit_schedule` | — | — | 665 real EGO timetables (`Q7`) | **665 real EGO timetables (`Q7`)** |
+| `monthly_mode_ridership` | — | — | 214 rows (11/12 2024 EGO files) | **214 rows (Apr/May flagged `is_anomaly`, excluded)** |
+| `ridership_record` | 1,944 synthetic | 702 (54 off. + 648 sim.) | 637 (54 off. + 583 seasonal) | **529 (54 off. + 475 clean seasonal; Q2 = Jun only)** |
+| `service_alert` | synthetic | 260 (2026) | 260 (2026) | **260 shifted to 2024, `is_synthetic=TRUE`, trigger-guarded** |
+| `capacity_priority` | — | — | 324 (6 periods) | **432 (8 periods: incl. `NO-PPT` & `ALERTS`) + ±10 sensitivity** |
+| `A1` Ankaray `avg_daily_trips` | Synthetic | `NULL` (penalized in `Q4`) | 366.9/day (`EGO_TIMETABLE_PROXY`) | **366.9/day (`EGO_TIMETABLE_PROXY`)** |
+| Rail line geometries | None | None | OSM route geometries (`M1–M4`, `A1`) | **OSM route geometries (`M1–M4`, `A1`)** |
+| Mamak > 1,000 m gap (`Q6`) | 66.7% (avg 1,129 m) | 98.4% (avg 6,600 m) | 98.4% (avg 6,600 m) | **98.4% (avg 6,600 m); 95.39% bus / 1.56% rail pop. (`Q1`)** |
+| AI/ML & Figures | — | — | K-Means (`k=4`, sil. 0.302) + 5×300 DPI | **Minor add-on: K-Means (`k=4`, weak sil. 0.302) + 5×300 DPI** |
 
 ---
 

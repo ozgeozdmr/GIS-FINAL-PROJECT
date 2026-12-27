@@ -1,7 +1,7 @@
 -- =============================================================================
 --  Ankara Rail Transit Station Analysis (v5 - Population-based SDG 11.2.1)
 --  GMT 352 Final Project  |  PostgreSQL 15+ / PostGIS 3.x  (CRS: EPSG:32636)
---  10 normalised entities supporting UN SDG 11.2.1 (Public Transport Access)
+--  12 normalised tables supporting UN SDG 11.2.1 (Public Transport Access)
 --
 --  New in v5 (Phase 1 vs v4):
 --    * population_grid         - WorldPop 2020 Constrained UNadj 100 m pixel centroids (CC BY 4.0)

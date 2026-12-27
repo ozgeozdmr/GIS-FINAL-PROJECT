@@ -10,10 +10,10 @@ Loads into PostgreSQL/PostGIS database `ankara_rail_v5` (schema: sql/schema_v5.s
   - 164,727 WorldPop 2020 Constrained 100 m cells     (data/worldpop_ankara_2020_100m.tif, CC BY 4.0)
   - 665 real EGO timetables                           (data/ego_timetables.csv)
   - 12 official 2024 monthly mode-level EGO files     (data/raw_ego/2024 * AYI EGO TOPLU ...xlsx)
-  - 648 station ridership rows: 54 EGO_OFFICIAL + 594 EGO_SCALED_SEASONAL (real 2024 indices)
+  - 529 clean station ridership rows: 54 EGO_OFFICIAL + 475 EGO_SCALED_SEASONAL (Apr/May 2024 excluded)
   - A1 (Ankaray) avg_daily_trips filled from A1-D + A1-G timetables (EGO_TIMETABLE_PROXY)
-  - 260 synthetic service alerts (reused unchanged from v3)
-  - 324 capacity_priority rows (6 periods x 54 stations)
+  - 260 synthetic service alerts (shifted from 2026 to 2024, is_synthetic=TRUE, trigger-guarded)
+  - 432 capacity_priority rows (8 periods x 54 stations)
 """
 import os
 import glob

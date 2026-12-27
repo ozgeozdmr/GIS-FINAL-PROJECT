@@ -104,7 +104,7 @@ SELECT rs.name AS station,
 
 \echo ''
 \echo '========================================================================='
-\echo 'Q3: OFFICIAL EGO Rail Line Ridership & Efficiency (v4 with A1 Timetable Proxy)'
+\echo 'Q3: OFFICIAL EGO Rail Line Ridership & Efficiency (v5 with A1 Timetable Proxy)'
 \echo '========================================================================='
 SELECT rl.line_code,
        rl.line_name,

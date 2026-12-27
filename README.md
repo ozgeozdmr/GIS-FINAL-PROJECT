@@ -26,7 +26,7 @@ This project evolved from a synthetic prototype (`v2`) into a **Spatial Decision
 | Output | Description | Direct Link |
 |---|---|---|
 | **Unified Presentation Page** | Single browser entry point linking all final outputs | [`index.html`](index.html) |
-| **Final Report** | Consolidated v2–v6 synthesis, findings & usage guide | [`final_urun/report/FINAL_REPORT.md`](final_urun/report/FINAL_REPORT.md) |
+| **Final Report (10-Page PDF)** | Submission-ready GMT 352 report (Cover + 9 pages, ER & 3 UML diagrams) | [`final_urun/report/GMT352_Ankara_Rayli_Sistemler_Final_Raporu.pdf`](final_urun/report/GMT352_Ankara_Rayli_Sistemler_Final_Raporu.pdf) · [Markdown](final_urun/report/FINAL_REPORT.md) |
 | **Population & Accessibility Package (`v5`)** | PostGIS SQL schema, queries, GeoPackage, diagrams, figures & scripts | [`final_urun/v5_population/`](final_urun/v5_population/) · [Run Guide](final_urun/v5_population/README_RUN.md) |
 | **Ring Optimization Map (`v6.1 OSM`)** | Interactive map of 9,325 stops & Top 20 ring candidates | [`final_urun/v6_ring_analysis/ring_analysis_map_v6_osm.html`](final_urun/v6_ring_analysis/ring_analysis_map_v6_osm.html) |
 | **Transfer & Ring Planner App (`v6.1 Demo`)** | Standalone client-side transfer & buffer-ring comparison interface | [`final_urun/v6_ring_analysis/app/index.html`](final_urun/v6_ring_analysis/app/index.html) |

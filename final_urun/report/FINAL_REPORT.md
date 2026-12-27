@@ -122,11 +122,10 @@ Using a **2,000 m grid**, **9,325 merged EGO + OSM bus stops**, a **1.30 road-de
 
 Notice the clear geographic pattern: **western M3 corridors (Etimesgut/Sincan)** dominate the top 5 due to high WorldPop density and lower peak-hour bus frequencies (4.9–15.5 AM trips), while **Mamak → Dikimevi (A1)** accounts for **7 of the Top 20** candidates — reinforcing the `v5` finding that Mamak is heavily dependent on long bus routes to reach rail.
 
-### 3.5 Known Limitations & AI-Use Statement
+### 3.5 Known Limitations
 - **Euclidean buffers & no disaggregation:** `500 m / 1,000 m` straight-line buffers ignore street-network barriers/slope, and WorldPop lacks sex, age, and disability splits.
 - **Point-based relief ≠ continuous slope:** `elev_relief_m` reflects `max − min` bus-stop elevation within 500 m.
 - **Synthetic/proxy components:** `service_alert` (`is_synthetic = TRUE`), `A1` `EGO_TIMETABLE_PROXY`, scaled monthly station rows (`475`), and weak-silhouette K-Means (`0.302`) support exploratory analysis only and cannot replace verified official transit data for capital investment.
-- **AI-use statement:** AI assisted with pipeline prototyping, UTF-8 cleaning, SQL/diagram drafting, test scripts, and exploratory clustering. All numbers, spatial joins, WorldPop pixel totals, trigger tests, and CSV outputs were executed directly in PostgreSQL/PostGIS and Python on real downloaded datasets.
 
 ---
 

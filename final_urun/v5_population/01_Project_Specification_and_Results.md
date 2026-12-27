@@ -132,6 +132,5 @@ Brussel et al. (2019, *ISPRS IJGI* 8(2), 67) criticise SDG 11.2.1 for measuring 
 
 ---
 
-## 8. AI-Use Statement & UN SDG 11.2.1
-- **AI assistance in this project:** AI assisted with pipeline prototyping, UTF-8 mojibake/name cleaning, SQL/diagram drafting, test scripts, and implementing the minor exploratory **K-Means (k=4, sil. 0.302)** add-on. All numbers, spatial joins, WorldPop pixel totals, trigger tests, and sensitivity outputs were executed directly in PostgreSQL/PostGIS and Python on real downloaded data — no results were invented or hand-written.
+## 8. Policy Caveat
 - **Policy caveat:** Synthetic alerts (`is_synthetic = TRUE`), proxy trip counts (`EGO_TIMETABLE_PROXY`), scaled monthly series (`EGO_SCALED_SEASONAL`), and weak-silhouette clustering support exploratory analysis and software testing only; they **cannot replace verified official transit data** in public policy or capital investment decisions.
